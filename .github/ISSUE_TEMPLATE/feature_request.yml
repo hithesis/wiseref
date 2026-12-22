@@ -1,0 +1,32 @@
+name: Feature or language request / 功能建议或语言支持
+description: Suggest an enhancement, new language profile, or package adapter / 建议新功能、新语言预设或第三方宏包适配
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category / 类别
+      options:
+        - Feature or option / 新功能或选项
+        - Language profile or locale / 语言预设或区域别名
+        - Third-party package compatibility / 第三方宏包适配
+        - Documentation / 手册与文档改进
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Motivation and use case / 需求背景与使用场景
+      description: Describe the document workflow or formatting requirement. / 请说明您遇到的排版需求或使用场景。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed syntax or behavior (optional) / 期望的接口或效果（可选）
+      render: tex
+    validations:
+      required: false

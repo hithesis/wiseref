@@ -1,0 +1,18 @@
+% zref-clever #65: independent labels on equal line numbers must jump to each line.
+\documentclass{article}
+\usepackage{fancyvrb,hyperref,wiseref}
+\wiserefsetup{lang=en}
+\begin{document}
+First: \wref{line:first}; second: \wref{line:second}.
+\newpage
+\begin{Verbatim}[numbers=left,commandchars=\\\{\}]
+line a
+line b \label{line:first}
+\end{Verbatim}
+\newpage
+\begin{Verbatim}[numbers=left,commandchars=\\\{\}]
+line a
+line b \label{line:second}
+\end{Verbatim}
+\section{Next}\label{next}
+\end{document}

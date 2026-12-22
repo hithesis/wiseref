@@ -18,6 +18,8 @@ import subprocess
 
 from pypdf import PdfReader
 
+import tagging
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('reference_tests', ROOT / 'test/run.py')
 base = importlib.util.module_from_spec(SPEC)
@@ -52,7 +54,10 @@ def failure_status(case, phase, log, allow_known_baselines=False):
     if phase != 'baseline':
         return 'FAIL'
     pattern = case.get('known_baseline_error')
-    if allow_known_baselines and pattern and re.search(pattern, log, re.S):
+    # Strip tagpdf continuation prefixes so wrapped lines still match the diagnostic pattern.
+    diagnostic = re.sub(r'(?m)^\(tagpdf\)\s*', '', log)
+    diagnostic = re.sub(r'\s+', ' ', diagnostic)
+    if allow_known_baselines and pattern and re.search(pattern, diagnostic):
         return 'KNOWN_BASELINE_FAILURE'
     return 'BLOCKED_BASELINE'
 
@@ -179,8 +184,7 @@ def all_links(path):
             value = value.get_object()
         if isinstance(value, dict):
             if value.get('/Type') == '/StructElem':
-                # Structure destinations have cyclic parent links. Compare the
-                # destination's stable identity/role, not a PdfReader memory ID.
+                # Break parent cycles by comparing StructElem ID and role directly.
                 return ('StructElem', str(value.get('/ID')), str(value.get('/S')))
             if value.get('/Type') == '/Page':
                 return ('Page', next((i for i, page in enumerate(reader.pages)
@@ -241,7 +245,17 @@ def expectations(case, labels):
                 'align': 'Equations (' + n('line-a') + ') and (' + n('line-b') + ')',
                 'range': 'Equations (' + n('equation') + ')–(' + n('line-a') + ')',
                 'tagged': 'Equation (S)', 'bare': 'Equation S',
-                'appendix': 'Appendix ' + n('appendix'), 'star': 'Figure ' + n('picture')}
+                'appendix': 'Appendix ' + n('appendix'), 'star': 'Figure ' + n('picture'),
+                'cap': 'Figure ' + n('picture'), 'upper': 'FIGURE ' + n('picture'),
+                'lower': 'appendix ' + n('appendix'), 'plural': 'figures ' + n('picture'),
+                'sp': 'Figures ' + n('picture'), 'ps': 'Figures ' + n('picture'),
+                'mixed': 'Figure ' + n('picture') + ' and table ' + n('table'),
+                'literal': 'Photo ' + n('picture'), 'suffix': 'FIGURE ' + n('picture') + ' Tail',
+                'both': 'head ' + n('picture') + ' tail', 'clear': n('picture'),
+                'fstar': 'Figures ' + n('picture'), 'back': n('picture') + ' Figures',
+                'fmt': 'Figure ' + n('picture'), 'utag': 'EQUATION (S)', 'empty': '',
+                **{key: 'Head (' + n('equation') + ') and (' + n('only-wise') + ') Tail'
+                   for key in ('links-all', 'links-num', 'links-off', 'links-star', 'links-reset')}}
     result = {
         'figure': 'Figure ' + n('picture'), 'table': 'Table ' + n('table'),
         'equation': 'Equation (' + n('equation') + ')',
@@ -296,6 +310,10 @@ def test_case(work, case, engine, biber='biber', allow_known_baselines=False):
         assert labels == base.records(root / 'observed/main.aux', 'newlabel', 2), 'Standard label records changed'
         assert base.pdf_signature(root / 'baseline/main.pdf') == base.pdf_signature(root / 'observed/main.pdf'), 'Text or character positions changed'
         assert all_links(root / 'baseline/main.pdf') == all_links(root / 'observed/main.pdf'), 'Ordinary links changed'
+        if case.get('tagged'):
+            before = tagging.inspect_links(PdfReader(root / 'baseline/main.pdf'))
+            after = tagging.inspect_links(PdfReader(root / 'observed/main.pdf'))
+            assert before == after, ('Loading wiseref changed tagged-link associations', before, after)
         phase = 'references'
         log = compile_phase(root, phase, case, engine, work, biber)
         actual_labels = base.records(root / phase / 'main.aux', 'newlabel', 2)
@@ -310,7 +328,8 @@ def test_case(work, case, engine, biber='biber', allow_known_baselines=False):
         if case.get('tagged_simple'):
             types = {key: kind for key, kind in types.items()
                      if key in ('picture', 'table', 'equation', 'only-wise',
-                                'line-a', 'line-b', 'tagged', 'bare', 'appendix')}
+                                'line-a', 'line-b', 'tagged', 'bare', 'appendix', 'unnumbered')}
+            types.update({'appendix-next': 'appendix', 'appendix-depth': ''})
         if case.get('mathtools'):
             types['split'] = 'equation'
         if case.get('listing'):
@@ -349,7 +368,9 @@ def test_case(work, case, engine, biber='biber', allow_known_baselines=False):
             assert any(folder.name.startswith('_minted') for folder in (root / phase).iterdir()), 'Minted cache not generated'
         if case.get('tagged'):
             reader = PdfReader(root / phase / 'main.pdf')
-            assert '/StructTreeRoot' in reader.trailer['/Root'], 'PDF not tagged'
+            result['tagged_links'] = tagging.inspect_links(reader)
+            if case.get('tagged_simple'):
+                result['corruption_checks'] = tagging.check_rejections(reader)
         outputs = {}
         for key, value in wanted.items():
             match = re.search('CASE-' + key + '-BEGIN(.*?)CASE-' + key + '-END', text, re.S)
@@ -359,7 +380,11 @@ def test_case(work, case, engine, biber='biber', allow_known_baselines=False):
         links, _ = base.link_signature(root / phase / 'main.pdf')
         annotations = [(page, tuple(float(x) for x in rect), action, 0)
                        for page, rect, action in all_links(root / phase / 'main.pdf')]
-        base.assert_case_links(root / phase / 'main.pdf', annotations, wanted)
+        base.assert_case_links(root / phase / 'main.pdf', annotations, wanted,
+                               unlinked=('fstar', 'empty') if case.get('tagged_simple') else ())
+        if case.get('tagged_simple'):
+            base.assert_link_modes(root / phase / 'main.pdf', links, actual_labels,
+                                   keys=('equation', 'only-wise'), parentheses=True)
         assert links
         inputs = (root / phase / 'main.fls').read_text()
         assert 'hithesis.cls' not in inputs and 'docxlike.sty' not in inputs
@@ -385,6 +410,8 @@ def main():
     parser.add_argument('--cases', nargs='+')
     parser.add_argument('--suite', choices=SUITES, default='all')
     parser.add_argument('--engines', nargs='+', choices=ENGINES, default=ENGINES)
+    parser.add_argument('--latex-dev', action='store_true',
+                        help='Run the selected engines with their -dev formats')
     parser.add_argument('--allow-known-baselines', action='store_true',
                         help='Report only manifest-listed baseline errors as known failures, never as passes')
     parser.add_argument('--jobs', type=int, default=3)
@@ -395,6 +422,8 @@ def main():
         jobs = select_jobs(manifest, args.suite, args.cases, args.engines)
     except ValueError as error:
         parser.error(str(error))
+    if args.latex_dev:
+        jobs = [(case, engine + '-dev') for case, engine in jobs]
     args.work.mkdir(parents=True, exist_ok=False)
     (args.work / 'empty-texmf').mkdir()
     shutil.copy2(ROOT / 'wiseref.sty', args.work / 'candidate.sty')

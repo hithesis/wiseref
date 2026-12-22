@@ -35,6 +35,12 @@
 \refstepcounter{widget}\label{w}
 \clearpage
 \LangCase{default}{\wref{a}}
+% The first use of this built-in profile is a local edit through its alias.
+{\wiserefsetup{langs={es={figure={prefix={Local~}}}},lang=es}
+ \LangCase{lazy-local}{\wref{a}}
+ \LangCase{lazy-inherited}{\wref{t}}}
+{\wiserefsetup{lang=es}
+ \LangCase{lazy-restored}{\wref{a}}}
 \LangCase{custom-type}{\wref{w}}
 {\renewcommand\figurename{Picture}
  \LangCase{document-name}{\wref{a}}
@@ -54,8 +60,16 @@
 {\def\CurrentDocumentLang{en}
  \wiserefsetup{lang={\CurrentDocumentLang}}
  \LangCase{callback-en}{\wref{a}}
- \def\CurrentDocumentLang{fr}
- \LangCase{callback-fr}{\wref{a}}}
+  \def\CurrentDocumentLang{fr}
+  \LangCase{callback-fr}{\wref{a}}}
+{\wiserefsetup{lang=fr}
+ \LangCase{alias-before}{\wref{a}}
+ {\wiserefsetup{lang-aliases={fr=en}}
+  \LangCase{alias-local}{\wref{a}}
+  {\wiserefsetup{langs={en={figure={prefix={Local~}}}}}
+   \LangCase{alias-local-profile}{\wref{a}}}
+  \LangCase{alias-restored-profile}{\wref{a}}}
+ \LangCase{alias-restored}{\wref{a}}}
 {\wiserefsetup{equation={prefix={Custom~},number-format={[#1]}}}
  \wiserefsetup{lang=fr}
  \LangCase{format-survives}{\wref{e}}}
@@ -112,6 +126,23 @@
  \LangCase{native-case}{\wref{a}}}
 {\renewcommand\equationautorefname{\UndefinedLegacyFontCommand}
  \LangCase{unusable-autoref-name}{\wref{e}}}
+{\let\sectionname\undefined
+ \def\sectionautorefname{Section}
+ \LangCase{autoref-default}{\wref{s}}
+ \LangCase{autoref-repeat}{\wref{s}}
+ {\def\sectionname{Heading}
+  \LangCase{autoref-native}{\wref{s}}}
+ {\wiserefsetup{section={prefix={},number-format={[#1]}}}
+  \LangCase{autoref-local-format}{\wref{s}}}
+ {\wiserefsetup{langs={en={section={prefix={Part~},use-document-name=false}}}}
+  \LangCase{autoref-local-profile}{\wref{s}}}
+ \LangCase{autoref-per-call}{\wref[p.\ ]{s}[!]}
+ {\def\WiseHeadingName{Division}
+  \def\sectionautorefname{\WiseHeadingName}
+  \LangCase{autoref-macro}{\wref{s}}
+  \def\WiseHeadingName{Unit}
+  \LangCase{autoref-changed}{\wref{s}}}
+ \LangCase{autoref-restored}{\wref{s}}}
 {\renewcommand\figurename[2]{Picture #1 #2}
  \LangCase{parameterized-name}{\wref{a}}}
 \ExplSyntaxOn

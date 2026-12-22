@@ -1,0 +1,42 @@
+\documentclass{article}
+\ifdefined\RefFirst\usepackage{wiseref,hyperref}\else\usepackage{hyperref,wiseref}\fi
+\newcommand\AuditBookmarks{second,{literal,comma}}
+\newcommand\AuditLiteral{[from macro]}
+\newcommand\AuditWrapped{\wref{method}[~wrapped]}
+\newcommand\AuditWithArg[1]{See \wref*<u>[Method~]{#1}[~\texttt{[}]}
+\newcommand\AuditNested[1]{\AuditWithArg{#1}}
+\newcommand\AuditOverride{\wref{method}[~body]}
+\pdfstringdefDisableCommands{\def\AuditOverride{Override chosen}}
+\newif\ifAuditDraft
+\newcommand\AuditBranch[1]{\ifAuditDraft\wrefopts{suffix={~draft}}{method}\else\wrefopts{suffix={~final}}{#1}\fi}
+\newcommand\AuditIfOnly{\ifAuditDraft\wrefopts{suffix={~extra}}{method}\fi}
+\newcommand\AuditNestedIf[1]{\ifAuditDraft\ifnum#1=1 \wrefopts*{prefix={},suffix={~inner}}{method}\else\wrefopts{}{second}\fi\else\wrefopts{}{second}\fi}
+\newcommand\AuditAfterFi{\ifAuditDraft\wrefopts{}{method}\else\wrefopts{}{second}\fi[after fi]}
+\begin{document}
+\tableofcontents
+\section{Method}\label{method}
+\section{Another method}\label{second}
+\section{Literal comma}\label{literal,comma}
+\section{Following \wref{method}}\label{following}
+\section{Compare \wref*<u>[Methods~]{\AuditBookmarks} today}
+\section{\texorpdfstring{Following \wref{method}}{Custom bookmark}}
+\wiserefsetup{sort=true,compress=true}
+\section{Reversed \wref*<u>[Methods~]{second,method}[~Tail {with [brackets]}] today}
+\section{Grouped {\wref{method}[~ignored]} here}
+\section{Literal \wref{method}{ [kept]}}
+\section{At end \wref{method}[~tail]}
+\section{No suffix \wref{method}}
+\section{Formatted \wref{method}[~\texttt{[}] here}
+\section{Macro prose \wref{method}\AuditLiteral}
+\section{Wrapped \AuditWrapped\AuditLiteral}
+\section{Argument \AuditWithArg{second} here}
+\section{Nested \AuditNested{method} here}
+\section{Custom \AuditOverride}
+\AuditDrafttrue
+\section{Draft \AuditBranch{second}\AuditLiteral}
+\section{Nested condition \AuditNestedIf{1}}
+\section{After condition \AuditAfterFi}
+\AuditDraftfalse
+\section{Final \AuditBranch{second} [literal]}
+\section{Empty \AuditIfOnly branch}
+\end{document}

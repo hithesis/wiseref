@@ -135,7 +135,7 @@ def link_signature(path):
     return links, set(destinations)
 
 
-def assert_case_links(path, annotations, expected):
+def assert_case_links(path, annotations, expected, unlinked=()):
     """Locate acceptance outputs and verify local link suppression/restoration."""
     seen = set()
     with PDFIUM_LOCK, pdfium.PdfDocument(path) as pdf:
@@ -158,16 +158,16 @@ def assert_case_links(path, annotations, expected):
                         rect[0] < (box[0]+box[2])/2 < rect[2]
                         and rect[1] < (box[1]+box[3])/2 < rect[3] for box in boxes)
                     for p, rect, _, _ in annotations)
-                assert linked == (key not in ('star', 'link-off', 'links-off', 'links-star')), ('wrong link state', key)
+                assert linked == (key not in ('star', 'link-off', 'links-off', 'links-star') + tuple(unlinked)), ('wrong link state', key)
                 seen.add(key)
             textpage.close()
             page.close()
     assert seen == set(expected), ('missing linked cases', set(expected)-seen)
 
 
-def assert_link_modes(path, annotations, labels):
+def assert_link_modes(path, annotations, labels, keys=('alpha', 'beta'), parentheses=False):
     """Verify the actual clickable words and first/last destinations in each mode."""
-    targets = {key: arguments(labels[key][0], 0, 4)[3] for key in ('alpha', 'beta')}
+    targets = {key: arguments(labels[key][0], 0, 4)[3] for key in keys}
     modes = {'links-all': 'all', 'links-num': 'numbers', 'links-off': 'none',
              'links-star': 'none', 'links-reset': 'all'}
     seen = set()
@@ -186,8 +186,9 @@ def assert_link_modes(path, annotations, labels):
                 assert end is not None and end[0] > start[0], key
                 first = start[0] + start[1]
                 text = tp.get_text_range(first, end[0] - first)
-                for word, target in (('Head', 'alpha'), ('1', 'alpha'),
-                                     ('and', None), ('2', 'beta'), ('Tail', 'beta')):
+                first_word, second_word = ('(1)', '(2)') if parentheses else ('1', '2')
+                for word, target in (('Head', keys[0]), (first_word, keys[0]),
+                                     ('and', None), (second_word, keys[1]), ('Tail', keys[1])):
                     offset = text.index(word)
                     boxes = [tp.get_charbox(first + offset + i) for i in range(len(word))]
                     actual = {destination for p, rect, destination, _ in annotations
@@ -196,7 +197,7 @@ def assert_link_modes(path, annotations, labels):
                                   and rect[1] < (box[1] + box[3]) / 2 < rect[3]
                                   for box in boxes)}
                     clickable = mode != 'none' and target is not None and (
-                        mode == 'all' or word in ('1', '2'))
+                        mode == 'all' or word in (first_word, second_word))
                     wanted = {targets[target]} if clickable else set()
                     assert actual == wanted, ('link scope/destination', key, word, wanted, actual)
                 seen.add(key)
@@ -273,6 +274,10 @@ def check_case(work, engine, cls, links, theorems, candidate=None):
             assert typed['tag-with-parentheses'][1] == 'tag'
             assert typed['tag-without-parentheses'][1] == 'bare'
             assert typed['unnumbered'][0] == '', ('stale unnumbered target', typed['unnumbered'])
+            if cls != 'article':
+                assert typed['chapter-depth'][0] == '', typed['chapter-depth']
+            if cls == 'book':
+                assert typed['chapter-back'][0] == '', typed['chapter-back']
         issues = []
         for key, (kind, number) in expected.items():
             assert key in actual and key in captured, ('missing label', key)

@@ -10,23 +10,20 @@ import re
 import stat
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = (
-    'LICENSE', 'Makefile', 'README.md', 'build.lua', 'wiseref.dtx', 'wiseref.ins',
+    'LICENSE', 'README.md', 'build.lua', 'wiseref.dtx', 'wiseref.ins',
     'wiseref-en.tex', 'wiseref-zh.tex', 'wiseref-en.pdf', 'wiseref-zh.pdf',
     'wiseref-example-en.tex', 'wiseref-example-zh.tex',
 )
-TEST_SUFFIXES = {'.py', '.tex', '.json', '.md', '.txt'}
 
 
 def payload(include_pdfs=True, documents=ROOT):
     files = [ROOT / name for name in ROOT_FILES if include_pdfs or not name.endswith('.pdf')]
-    files.extend(sorted(path for path in (ROOT / 'test').iterdir()
-                        if path.is_file() and (path.suffix in TEST_SUFFIXES
-                                              or path.name == 'wiseref-probe.sty')))
     data = {}
     basenames = set()
     for path in files:
@@ -62,23 +59,23 @@ def payload(include_pdfs=True, documents=ROOT):
     return data
 
 
-def validate_tds(content, data, runtime=None):
-    if runtime is None:
-        runtime = (ROOT / 'wiseref.sty').read_bytes()
-    expected = {'tex/latex/wiseref/wiseref.sty': runtime}
-    for name, value in data.items():
-        area = 'source' if name in ('wiseref.dtx', 'wiseref.ins', 'build.lua') else 'doc'
-        expected[f'{area}/latex/wiseref/{name}'] = value
+def validate_ctan_zip(content, data):
+    expected = {f'wiseref/{name}': value for name, value in data.items()}
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         if archive.testzip() is not None:
-            raise ValueError('TDS ZIP integrity check failed')
+            raise ValueError('CTAN ZIP integrity check failed')
         actual = {entry.filename for entry in archive.infolist() if not entry.is_dir()}
+        if 'wiseref.tds.zip' in actual:
+            raise ValueError('CTAN archive must omit wiseref.tds.zip per CTAN Team guidance')
         if actual != set(expected):
-            raise ValueError(f'Unexpected TDS contents: missing={sorted(set(expected)-actual)[:10]}, extra={sorted(actual-set(expected))[:10]}')
+            raise ValueError(
+                f'Unexpected CTAN archive contents: missing={sorted(set(expected)-actual)[:10]}, '
+                f'extra={sorted(actual-set(expected))[:10]}'
+            )
         for name, value in expected.items():
             if archive.read(name) != value:
-                raise ValueError(f'TDS file differs from current source/output: {name}')
-    print('TDS layout: PASS (one runtime file; documentation, examples, and sources in their own trees)')
+                raise ValueError(f'CTAN archive file differs from current source/output: {name}')
+    print(f'CTAN archive layout: PASS ({len(expected)} files, no TDS zip)')
 
 
 def main():
@@ -122,17 +119,7 @@ def main():
             raise ValueError(f'{pdf.name} is missing or stale; run make check-doc')
 
     data = payload(documents=args.documents)
-    tds = (ROOT / 'wiseref.tds.zip').read_bytes()
-    validate_tds(tds, data)
-    with zipfile.ZipFile(ROOT / 'wiseref-ctan.zip') as archive:
-        expected = {f'wiseref/{name}': value for name, value in data.items()}
-        expected['wiseref.tds.zip'] = tds
-        actual = {entry.filename for entry in archive.infolist() if not entry.is_dir()}
-        if archive.testzip() is not None or actual != set(expected):
-            raise ValueError(f'Unexpected l3build CTAN contents: missing={sorted(set(expected)-actual)[:10]}, extra={sorted(actual-set(expected))[:10]}')
-        for name, value in expected.items():
-            if archive.read(name) != value:
-                raise ValueError(f'l3build CTAN file differs from current source/output: {name}')
+    validate_ctan_zip((ROOT / 'wiseref-ctan.zip').read_bytes(), data)
     buffer = io.BytesIO()
     year, month, day = map(int, date.split('/'))
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
@@ -142,10 +129,6 @@ def main():
             info.external_attr = (stat.S_IFREG | 0o644) << 16
             info.internal_attr = 0 if name.endswith('.pdf') else 1
             archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED)
-        info = zipfile.ZipInfo('wiseref.tds.zip', (year, month, day, 0, 0, 0))
-        info.create_system = 3
-        info.external_attr = (stat.S_IFREG | 0o644) << 16
-        archive.writestr(info, tds, compress_type=zipfile.ZIP_DEFLATED)
     output = args.output or ROOT / 'dist' / f'wiseref-v{version}.zip'
     if output.suffix != '.zip':
         raise ValueError('The output filename must end in .zip')
@@ -158,11 +141,25 @@ def main():
         package = Path(work) / 'wiseref'
         for language in ('en', 'zh'):
             (package / f'wiseref-{language}.pdf').unlink()
-        result = subprocess.run(['make', 'check-doc'], cwd=package,
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        commands = [
+            (['xetex', '-interaction=nonstopmode', '-halt-on-error', 'wiseref.ins'], package),
+            (['latexmk', '-lualatex', '-interaction=nonstopmode', '-halt-on-error', 'wiseref-en.tex'], package),
+            (['latexmk', '-lualatex', '-interaction=nonstopmode', '-halt-on-error', 'wiseref-zh.tex'], package),
+            ([sys.executable, str(ROOT / 'test/check-build.py'),
+              '--dtx', str(package / 'wiseref.dtx'), '--sty', str(package / 'wiseref.sty')], ROOT),
+            ([sys.executable, str(ROOT / 'test/manual-output.py'), '--root', str(package)], ROOT),
+        ]
+        chunks = []
+        failed = False
+        for cmd, cwd in commands:
+            result = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            chunks.append(f'$ {" ".join(cmd)}\n{result.stdout}')
+            if result.returncode:
+                failed = True
+                break
         log = output.with_suffix('.build.log')
-        log.write_text(result.stdout, encoding='utf-8')
-        if result.returncode:
+        log.write_text('\n'.join(chunks), encoding='utf-8')
+        if failed:
             raise RuntimeError(f'Clean archive build failed; see {log}')
         print('Clean archive build: PASS (source extraction, both manuals, live outputs and links)')
     output.write_bytes(buffer.getvalue())
@@ -170,9 +167,11 @@ def main():
         for language in ('en', 'zh'):
             for suffix in ('.pdf', '.aux', '.log'):
                 shutil.copy2(args.documents / f'wiseref-{language}{suffix}', ROOT / f'wiseref-{language}{suffix}')
-    for name in ('wiseref-ctan.zip', 'wiseref.tds.zip'):
-        (output.parent / name).write_bytes((ROOT / name).read_bytes())
-    assets = [output, output.parent / 'wiseref-ctan.zip', output.parent / 'wiseref.tds.zip']
+    (output.parent / 'wiseref-ctan.zip').write_bytes((ROOT / 'wiseref-ctan.zip').read_bytes())
+    stale_tds = output.parent / 'wiseref.tds.zip'
+    if stale_tds.exists():
+        stale_tds.unlink()
+    assets = [output, output.parent / 'wiseref-ctan.zip']
     (output.parent / 'SHA256SUMS').write_text(''.join(
         f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in assets), encoding='utf-8')
     print(f'CTAN file checks: PASS ({len(data)} files, UTF-8/LF text, regular 0644 files)')

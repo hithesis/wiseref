@@ -1,0 +1,26 @@
+% babel #321: retain a document's casing variant in automatic language mode.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\babelprovide[import,main,casing=eszett]{german}
+\usepackage{wiseref}
+\wiserefsetup{section={prefix={straße~}}}
+\begin{document}
+\section{Target}\label{target}
+% Compare the typesetting tokens to avoid requiring a capital eszett glyph
+% in all fonts and engines used in CI.
+\ExplSyntaxOn
+\cs_new_eq:NN \audit_case_original:N \__wise_case:N
+\cs_set_protected:Npn \__wise_case:N #1
+  {\tl_if_empty:NF #1
+     {\tl_set:Ne \l_tmpb_tl
+        {\exp_args:NV \text_uppercase:nn \AuditExpectedLocale {\tl_use:N#1}}
+      \audit_case_original:N #1
+      \tl_if_eq:NNF #1 \l_tmpb_tl {\PackageError{audit}{Unexpected~case~mapping}{}}
+      \typeout{AUDIT-CASING-\AuditExpectedLocale}
+      \tl_set:Nn #1 {Checked~}}}
+\ExplSyntaxOff
+\def\AuditExpectedLocale{de-x-eszett}
+\wref<u>{target}.
+{\wiserefsetup{lang=de}\def\AuditExpectedLocale{de}\wref<u>{target}.}
+\end{document}

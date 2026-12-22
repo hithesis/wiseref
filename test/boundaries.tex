@@ -1,0 +1,135 @@
+% Counter/reset and sorting regressions. Short markers keep each output on one line.
+\wiserefsetup{lang=en,sort=true,compress=true,
+  lemma={prefix={Lemma~},prefix-plural={Lemmas~}},
+  assumption={prefix={Assumption~},prefix-plural={Assumptions~}},
+  hidden={prefix={Hidden~},prefix-plural={Hidden~}},
+  shared={prefix={Shared~},prefix-plural={Shared~}},
+  signed={prefix={Value~},prefix-plural={Values~}},
+  large={prefix={Code~},prefix-plural={Codes~}},
+  limit={prefix={Limit~},prefix-plural={Limits~}},
+  code={prefix={Code~},prefix-plural={Codes~}}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{hidden}{Hidden}[section]
+\renewcommand\thehidden{\arabic{hidden}}
+\newcounter{leftseq}
+\newcounter{rightseq}
+\newcounter{signed}
+\newcounter{large}
+\newcounter{limit}
+\newcounter{code}
+\newcounter{late}
+\renewcommand\thecode{\number\numexpr\value{code}/2\relax\ifodd\value{code}\else a\fi}
+\renewcommand\thelarge{2026120100\arabic{large}}
+\newcommand\LastLemma{b3}
+\newcommand\FirstLemma{b1}
+\newcommand\CommaKey{sec,one}
+\newcommand\CheckReference[2]{\par\noindent CASE-#1-BEGIN #2 CASE-#1-END\par}
+\begin{document}
+\section{First}
+\begin{lemma}One.\label{a1}\end{lemma}
+\begin{lemma}Two.\label{a2}\end{lemma}
+\section{Second}
+\begin{lemma}One.\label{b1}\end{lemma}
+\begin{lemma}Two.\label{b2}\end{lemma}
+\begin{lemma}Three.\label{b3}\end{lemma}
+\begin{hidden}One.\label{h1}\end{hidden}
+\section{Third}
+\begin{hidden}Skipped.\end{hidden}
+\begin{hidden}Two.\label{h2}\end{hidden}
+\begin{hidden}Three.\label{h3}\end{hidden}
+\begin{hidden}Four.\label{h4}\end{hidden}
+\setcounter{hidden}{4}
+\begin{hidden}Five.\label{h5}\end{hidden}
+\begin{hidden}Six.\label{h6}\end{hidden}
+\renewcommand\thetheorem{\arabic{theorem}}
+\begin{assumption}One.\label{x1}\end{assumption}
+\section{Fourth}
+\begin{assumption}Skipped.\end{assumption}
+\begin{assumption}Two.\label{x2}\end{assumption}
+\begin{assumption}Three.\label{x3}\end{assumption}
+\begingroup
+  \wisereftype{shared}
+  \refstepcounter{leftseq}\label{left}
+  \setcounter{rightseq}{1}
+  \refstepcounter{rightseq}\label{right2}
+  \refstepcounter{rightseq}\label{right3}
+\endgroup
+\begin{equation}a=b\label{eq1}\end{equation}
+\begin{equation}a=c\label{eq2}\end{equation}
+\begin{equation}a=d\tag{2}\label{tag2}\end{equation}
+\setcounter{signed}{-4}
+\refstepcounter{signed}\label{neg3}
+\refstepcounter{signed}\label{neg2}
+\refstepcounter{signed}\label{neg1}
+\refstepcounter{signed}\label{zero}
+\refstepcounter{large}\label{large1}
+\refstepcounter{large}\label{large2}
+\setcounter{limit}{2147483644}
+\refstepcounter{limit}\label{limit1}
+\refstepcounter{limit}\label{limit2}
+\refstepcounter{limit}\label{limit3}
+\begingroup\wisereftype{code}
+\refstepcounter{late}\label{late1}
+\refstepcounter{late}\label{late2}
+\refstepcounter{late}\stepcounter{late}\label{late3}
+\endgroup
+\section{Before the unnumbered heading}\label{before-unnum}
+\section*{No new number}\label{unnum-before}
+\stepcounter{leftseq}\label{unnum-after}
+\refstepcounter{leftseq}\wisereftype{shared}\label{new-target}
+\wisereftype{}
+\refstepcounter{code}\label{code1}
+\refstepcounter{code}\label{code1a}
+\refstepcounter{code}\label{code2}
+\refstepcounter{code}\label{code2a}
+\refstepcounter{code}\label{code3}
+\section{Comma one}\label{sec,one}
+\section{Comma two}\label{sec,two}
+{\setcounter{secnumdepth}{0}\section{Depth suppressed}\label{depth}}
+\section{Before more unnumbered targets}\label{before-tags}
+\section*{Starred before tags}\label{before-tags-star}
+\begin{equation*}a=b\tag{A}\label{after-star-tag}\end{equation*}
+\begin{equation*}c=d\tag*{B}\label{after-star-bare}\end{equation*}
+\begin{align*}e&=f\tag{C}\label{after-star-align}\end{align*}
+\begin{alignat*}{1}g&=h\tag{D}\label{star-alignat}\end{alignat*}
+\begin{flalign*}i&=j&&\tag*{E}\label{star-flalign}\end{flalign*}
+\clearpage
+\CheckReference{e0}{\wref{}}
+\CheckReference{es}{\wref*[Head~]{}[~Tail]}
+\CheckReference{ec}{\wref{, ,}}
+\CheckReference{cross}{\wref{a2,b1,b3}}
+\CheckReference{within}{\wref{b3,b1,b2}}
+\CheckReference{macros}{\wref{\LastLemma,\FirstLemma,b2}}
+\CheckReference{signed}{\wref{neg1,neg3,neg2,zero}}
+\CheckReference{big}{\wref{large2,large1}}
+\CheckReference{max}{\wref{limit3,limit1,limit2}}
+{\wiserefsetup{sort=false}\CheckReference{maxreverse}{\wref{limit3,limit2}}}
+\CheckReference{unnum}{\wref{unnum-before}; \wref{unnum-after}}
+\CheckReference{newtarget}{\wref{new-target}}
+\CheckReference{gap}{\wref{code1,code2,code3}}
+\CheckReference{comma}{\wref{{sec,two},{sec,one}}}
+\CheckReference{commamacro}{\wref{{\CommaKey}}}
+\CheckReference{depth}{\wref{depth}}
+\CheckReference{taggedstar}{\wref{after-star-tag}}
+\CheckReference{barestar}{\wref{after-star-bare}}
+\CheckReference{alignstar}{\wref{after-star-align}}
+\CheckReference{alignat}{\wref{star-alignat}}
+\CheckReference{flalign}{\wref{star-flalign}}
+\CheckReference{late}{\wref{late1,late2,late3}}
+\CheckReference{hidden}{\wref{h1,h2,h3}}
+\CheckReference{local}{\wref{h4,h2,h3}}
+\CheckReference{set}{\wref{h4,h5,h6}}
+\CheckReference{alias}{\wref{x1,x2,x3}}
+\CheckReference{counters}{\wref{left,right2,right3}}
+\CheckReference{prefixes}{\wref{b2,a2,b1,a1}}
+\CheckReference{tag}{\wref{eq2,tag2,eq1}}
+\CheckReference{firsttag}{\wref{tag2,eq2,eq1}}
+\CheckReference{duplicates}{\wref{b1,b1,b2}}
+\CheckReference{after}{\wref{a1}}
+\CheckReference{star}{\wref*{b3,b1,b2}}
+{\wiserefsetup{sort=false}
+ \CheckReference{nosort}{\wref{b3,b1,b2}}
+ \CheckReference{hiddens}{\wref{h1,h2,h3}}}
+\end{document}

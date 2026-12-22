@@ -199,8 +199,7 @@ def outputs(pdf):
     text=''.join(page[0] for page in base.pdf_signature(pdf));found={}
     for name in ('figure','figureplural','figurerange','table','equation','theorem','lemma',
                  'builtin-theorem','builtin-lemma','appendix','mixed'):
-        # RTL extraction can reverse marker order and mirror the brackets.
-        # Use exact marker names and the nearest pair, not a later output line.
+        # RTL extraction can flip marker order and brackets; take the tightest exact pair.
         left=re.escape('B'+name)+r'(?![A-Za-z-])'
         right=re.escape('E'+name)+r'(?![A-Za-z-])'
         matches=[m for pattern in (left+r'(.*?)'+right,right+r'(.*?)'+left)

@@ -4,9 +4,10 @@ import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--dtx', type=Path, default=ROOT/'wiseref.dtx')
 p.add_argument('--sty', type=Path, default=ROOT/'wiseref.sty')
 a = p.parse_args()
-source = (ROOT/'wiseref.dtx').read_text()
+source = a.dtx.read_text()
 start = source.index('%<*package>') + len('%<*package>')
 end = source.index('%</package>', start)
 

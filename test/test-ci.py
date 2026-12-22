@@ -31,6 +31,7 @@ ctan = load('ctan')
 environment = load('ci-environment')
 report = load('ci-report')
 release = load('release')
+docs_meta = load('check-docs-meta')
 PACKAGE_CASES = json.loads((ROOT / 'test/packages-cases.json').read_text())
 CLASS_CASES = json.loads((ROOT / 'test/ctan-cases.json').read_text())
 
@@ -56,12 +57,9 @@ class TestCIPolicy(unittest.TestCase):
             self.assertEqual(data['wiseref-en.pdf'], b'%PDF-1.7\nfixture')
             self.assertEqual(data['wiseref-zh.pdf'], b'%PDF-1.7\nfixture')
 
-    def test_tds_keeps_runtime_sources_and_helpers_in_their_own_trees(self):
-        data = {'wiseref.dtx': b'source', 'README.md': b'documentation', 'test/cases.tex': b'fixture'}
-        entries = {'tex/latex/wiseref/wiseref.sty': b'runtime',
-                   'source/latex/wiseref/wiseref.dtx': b'source',
-                   'doc/latex/wiseref/README.md': b'documentation',
-                   'doc/latex/wiseref/test/cases.tex': b'fixture'}
+    def test_ctan_archive_omits_tds_and_rejects_unexpected_files(self):
+        data = {'wiseref.dtx': b'source', 'README.md': b'documentation'}
+        entries = {'wiseref/wiseref.dtx': b'source', 'wiseref/README.md': b'documentation'}
 
         def archive(files):
             buffer = io.BytesIO()
@@ -70,17 +68,18 @@ class TestCIPolicy(unittest.TestCase):
                     writer.writestr(name, content)
             return buffer.getvalue()
 
-        release.validate_tds(archive(entries), data, b'runtime')
-        for extra in ('tex/latex/wiseref/wiseref-probe.sty', 'doc/latex/wiseref/test/output/main.log',
-                      'doc/latex/wiseref/.DS_Store'):
+        release.validate_ctan_zip(archive(entries), data)
+        for extra in ('wiseref.tds.zip', 'wiseref/wiseref.sty', 'wiseref/Makefile', 'wiseref/.DS_Store'):
             with self.assertRaises(ValueError):
-                release.validate_tds(archive(entries | {extra: b'extra'}), data, b'runtime')
+                release.validate_ctan_zip(archive(entries | {extra: b'extra'}), data)
         with self.assertRaises(ValueError):
-            release.validate_tds(archive(entries | {'tex/latex/wiseref/wiseref.sty': b'stale'}), data, b'runtime')
+            release.validate_ctan_zip(archive(entries | {'wiseref/README.md': b'stale'}), data)
 
     def test_source_staging_omits_build_results(self):
         data = release.payload(include_pdfs=False)
         self.assertFalse(any('/output/' in name or '__pycache__' in name for name in data))
+        self.assertFalse(any(name.startswith('test/') for name in data))
+        self.assertNotIn('Makefile', data)
         self.assertNotIn('wiseref.sty', data)
         self.assertIn('wiseref-example-en.tex', data)
         self.assertIn('wiseref-example-zh.tex', data)
@@ -132,6 +131,19 @@ class TestCIPolicy(unittest.TestCase):
         self.assertEqual(packages.failure_status({'name': 'different-case'}, 'baseline', text, True), 'BLOCKED_BASELINE')
         self.assertEqual([case['name'] for case in PACKAGE_CASES if case.get('known_baseline_error')], ['tagged-pdf'])
 
+    def test_known_tagpdf_error_handles_wrapped_current_diagnostic(self):
+        case = next(case for case in PACKAGE_CASES if case['name'] == 'tagged-pdf')
+        text = ('! Package tagpdf Error: The number of automatic begin (13) and end (12) text\n'
+                '(tagpdf)                para hooks differ!\n')
+        self.assertEqual(packages.failure_status(case, 'baseline', text, True), 'KNOWN_BASELINE_FAILURE')
+        self.assertEqual(packages.failure_status(case, 'baseline', text), 'BLOCKED_BASELINE')
+        self.assertEqual(packages.failure_status(case, 'observed', text, True), 'FAIL')
+        self.assertEqual(packages.failure_status(case, 'references', text, True), 'FAIL')
+        self.assertEqual(packages.failure_status(case, 'baseline', text.replace('(12)', '(11)'), True),
+                         'BLOCKED_BASELINE')
+        self.assertEqual(packages.failure_status(case, 'baseline', text.replace('text\n', 'structure\n'), True),
+                         'BLOCKED_BASELINE')
+
     def test_ctan_baselines_and_empty_results_are_failures(self):
         self.assertTrue(ctan.results_failed([]))
         for status in ('BLOCKED_BASELINE', 'FAIL_OBSERVATION', 'FAIL_REFERENCES'):
@@ -172,9 +184,10 @@ class TestCIPolicy(unittest.TestCase):
     def test_workflows_are_english_and_do_not_ignore_failures(self):
         for path in (ROOT / '.github').rglob('*.yml'):
             text = path.read_text(encoding='utf-8')
-            self.assertTrue(text.isascii(), path)
-            self.assertNotIn('continue-on-error', text)
             yaml.load(text, Loader=yaml.BaseLoader)
+            if 'ISSUE_TEMPLATE' not in path.parts:
+                self.assertTrue(text.isascii(), path)
+            self.assertNotIn('continue-on-error', text)
         ci = yaml.load((ROOT / '.github/workflows/ci.yml').read_text(), Loader=yaml.BaseLoader)
         rows = ci['jobs']['compatibility']['strategy']['matrix']['include']
         self.assertEqual({row['texlive'] for row in rows}, {'2023', '2024', '2025', '2026'})
@@ -185,8 +198,61 @@ class TestCIPolicy(unittest.TestCase):
         self.assertTrue(any(step.get('run') == 'make check-examples' for step in documentation))
         self.assertTrue(any('--check-tag' in step.get('run', '') for step in documentation))
         extended = yaml.load((ROOT / '.github/workflows/extended.yml').read_text(), Loader=yaml.BaseLoader)
-        self.assertIn('schedule', extended['on'])
+        self.assertNotIn('schedule', extended['on'])
+        self.assertIn('push', extended['on'])
         self.assertIn('workflow_dispatch', extended['on'])
+        release_wf = yaml.load((ROOT / '.github/workflows/release.yml').read_text(), Loader=yaml.BaseLoader)
+        self.assertIn('push', release_wf['on'])
+        ctan_wf = yaml.load((ROOT / '.github/workflows/ctan-upload.yml').read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(list(ctan_wf['on'].keys()), ['workflow_dispatch'])
+        self.assertEqual(ctan_wf['jobs']['upload']['environment'], 'ctan-release')
+        pages_wf = yaml.load((ROOT / '.github/workflows/pages.yml').read_text(), Loader=yaml.BaseLoader)
+        self.assertIn('push', pages_wf['on'])
+        self.assertIn('workflow_dispatch', pages_wf['on'])
+        self.assertEqual(pages_wf['jobs']['deploy']['environment']['name'], 'github-pages')
+
+    def test_docs_meta_rejects_missing_commands_and_bad_lifecycle_dates(self):
+        dtx = (ROOT / 'wiseref.dtx').read_text(encoding='utf-8')
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        summary = docs_meta.validate(dtx, readme)
+        self.assertIn('wrefopts', summary['user_commands'])
+        self.assertIn('wiserefContext', summary['aux_commands'])
+        self.assertGreaterEqual(len(summary['active_keys']), 19)
+
+        # Undocumented public command added to package code must fail.
+        with self.assertRaises(ValueError):
+            docs_meta.validate(
+                dtx.replace(r'\NewDocumentCommand \wrefopts {s m m}',
+                            r'\NewDocumentCommand \wrefghost {m}{}\NewDocumentCommand \wrefopts {s m m}'),
+                readme,
+            )
+        # Inverted updated <= added version must fail.
+        with self.assertRaises(ValueError):
+            docs_meta.validate(
+                dtx.replace(
+                    r'\WiseDocCmd{\wisereftype}{\cs{wisereftype}\marg{\WiseDocText{type}{类型}}}{v1.2026a}{2026-10-10}{v1.2026b}{2026-12-09}',
+                    r'\WiseDocCmd{\wisereftype}{\cs{wisereftype}\marg{\WiseDocText{type}{类型}}}{v1.2026b}{2026-12-09}{v1.2026a}{2026-10-10}',
+                ),
+                readme,
+            )
+        # Future version beyond \ProvidesExplPackage must fail.
+        with self.assertRaises(ValueError):
+            docs_meta.validate(
+                dtx.replace(
+                    r'\WiseDocSince{flags}{v1.2026b}{2026-12-09}{}{}',
+                    r'\WiseDocSince{flags}{v1.2026c}{2026-12-25}{}{}',
+                ),
+                readme,
+            )
+        # Mismatch between \changes and user-facing \WiseDocRelease must fail.
+        with self.assertRaises(ValueError):
+            docs_meta.validate(
+                dtx.replace(
+                    r'\WiseDocRelease{v1.2026b}{2026-12-09}',
+                    r'\WiseDocRelease{v1.2026b}{2026-12-01}',
+                ),
+                readme,
+            )
 
 
 if __name__ == '__main__':

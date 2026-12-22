@@ -9,6 +9,11 @@
 \begin{equation}a=c\tag{S}\label{tagged}\end{equation}
 \begin{equation}b=d\tag*{S}\label{bare}\end{equation}
 \appendix\section{Supplement}\label{appendix}
+\section*{Unnumbered notes}\label{unnumbered}
+\section{Numbered again}\label{appendix-next}
+\setcounter{secnumdepth}{0}
+\section{Unnumbered by depth}\label{appendix-depth}
+\setcounter{secnumdepth}{3}
 \clearpage
 Standard references: \ref{picture}, \ref{table}, \eqref{equation}, \ref{appendix}.
 \par
@@ -24,5 +29,35 @@ Standard references: \ref{picture}, \ref{table}, \eqref{equation}, \ref{appendix
   \WiseCase{bare}{\wref{bare}}
   \WiseCase{appendix}{\wref{appendix}}
   \WiseCase{star}{\wref*{picture}}
+  \clearpage
+  {\wiserefsetup{figure={prefix={figure~},prefix-plural={figures~}},
+                table={prefix={table~},prefix-plural={tables~}}}
+   \WiseCase{cap}{\wref<s>{picture}}
+   \WiseCase{upper}{\wref<u>{picture}}
+   \WiseCase{lower}{\wref<l>{appendix}}
+   \WiseCase{plural}{\wref<p>{picture}}
+   \WiseCase{sp}{\wref<sp>{picture}}
+   \WiseCase{ps}{\wref<ps>{picture}}
+   \WiseCase{mixed}{\wref<s>{picture,table}}
+   \WiseCase{literal}{\wref<u>[Photo~]{picture}}
+   \WiseCase{suffix}{\wref<u>{picture}[~Tail]}
+   \WiseCase{both}{\wref<up>[head~]{picture}[~tail]}
+   \WiseCase{clear}{\wref<u>[]{picture}[]}
+   \WiseCase{fstar}{\wref*<sp>{picture}}
+   {\wiserefsetup{figure={prefix={},suffix={~figure},suffix-plural={~figures}}}
+    \WiseCase{back}{\wref<sp>{picture}}}
+   {\wiserefsetup{figure={prefix={\textbf{figure}~}}}
+    \WiseCase{fmt}{\wref<s>{picture}}}}
+  \WiseCase{utag}{\wref<u>{tagged}}
+  \WiseCase{empty}{\wref<sp>[Head~]{}[~Tail]}
+  \clearpage
+  {\wiserefsetup{links=numbers-and-affixes}
+   \WiseCase{links-all}{\wref<up>[Head~]{equation,only-wise}[~Tail]}}
+  {\wiserefsetup{links=numbers}
+   \WiseCase{links-num}{\wref<up>[Head~]{equation,only-wise}[~Tail]}}
+  {\wiserefsetup{links=none}
+   \WiseCase{links-off}{\wref<up>[Head~]{equation,only-wise}[~Tail]}}
+  \WiseCase{links-star}{\wref*<sp>[Head~]{equation,only-wise}[~Tail]}
+  \WiseCase{links-reset}{\wref<up>[Head~]{equation,only-wise}[~Tail]}
 \fi
 \par\end{document}

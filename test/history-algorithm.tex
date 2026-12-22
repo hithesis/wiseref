@@ -1,0 +1,12 @@
+% zref-clever #40: line references must not inherit the algorithm type.
+\documentclass{article}
+\usepackage{algorithm2e,hyperref,wiseref}
+\wiserefsetup{lang=en,algocf={prefix={Algorithm~}}}
+\begin{document}
+\begin{algorithm}[H]
+\caption{Example}\label{algorithm}
+\lnl{line:first}First instruction\;
+\lnlset{line:manual}{X}Manual instruction\;
+\end{algorithm}
+\wref{algorithm}; \wref{line:first}; \wref{line:manual}.
+\end{document}

@@ -1,8 +1,9 @@
 """Check ctex auto language, plain schemes, loading order and user precedence.
 
 Each case compares ordinary output with and without wiseref, then exercises
-actual references. Unicode engines use Fandol; pdfLaTeX uses fontset=none with
-the distributed Arphic Type 1 CJK fonts. No hithesis code is loaded.
+actual references. Unicode engines use Yinshui when installed in TeX Live,
+falling back to Fandol; pdfLaTeX uses fontset=none with the distributed Arphic
+Type 1 CJK fonts. No hithesis code is loaded.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -48,8 +49,18 @@ def cases():
     return result
 
 
+def unicode_fontset():
+    for name in ('ctex-fontset-yinshui.def', 'YinshuiSong-Regular.ttf'):
+        if subprocess.run(['kpsewhich', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+            return 'fandol'
+    return 'yinshui'
+
+
+UNICODE_FONTSET = unicode_fontset()
+
+
 def driver(case, engine, mode):
-    fontset = 'none' if engine == 'pdflatex' else 'fandol'
+    fontset = 'none' if engine == 'pdflatex' else UNICODE_FONTSET
     options = 'fontset=' + fontset
     if case['scheme'] == 'plain':
         options += ',scheme=plain'
@@ -135,6 +146,8 @@ def expected(case):
         'renamed': f'照片{n}、{second}' if chinese else f'照片 {n} and {second}',
         'explicit-en': f'Figures {n} and {second}',
         'explicit-zh': f'图{n}、{second}',
+        'flag-s': f'图{n}', 'flag-u': f'图{n}', 'flag-l': f'图{n}', 'flag-p': f'图{n}',
+        'flag-heading': f'第{section}节',
         'override-auto': f'Custom {n}+' + eq + f'[{n}]',
         'override-en': f'Custom {n}+Equation [{n}]',
         'override-back': f'Custom {n}+' + eq + f'[{n}]',
@@ -147,6 +160,7 @@ def expected(case):
                     else f'Fig. {n} et {second}', 'after-french': pair})
     profiles = {key: 'chinese' if chinese else 'english' for key in out}
     profiles.update({'explicit-en': 'english', 'explicit-zh': 'chinese', 'override-en': 'english'})
+    profiles.update({key: 'chinese' for key in ('flag-s', 'flag-u', 'flag-l', 'flag-p', 'flag-heading')})
     if case.get('manager'):
         profiles['local-french'] = 'french'
     return out, profiles

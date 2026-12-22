@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: CTAN package page / CTAN 宏包主页
+    url: https://ctan.org/pkg/wiseref
+    about: Browse manuals and release packages on CTAN / 查看 CTAN 上的正式发布包与双语手册
+  - name: README (English / 简体中文)
+    url: https://github.com/hithesis/wiseref#readme
+    about: Quick start, build commands, and changelog / 快速上手、构建命令与版本变更

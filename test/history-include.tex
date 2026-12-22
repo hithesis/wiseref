@@ -1,0 +1,18 @@
+% Full and partial runs can assign the same local epoch to different sections.
+\documentclass{article}
+\usepackage{wiseref}
+\newcounter{caseitem}[section]
+\renewcommand\thecaseitem{\arabic{caseitem}}
+\wiserefsetup{lang=en,compress=true,caseitem={prefix={Case~},prefix-plural={Cases~}}}
+\ifdefined\AuditPartial\includeonly{history-include-b}\fi
+\ifdefined\AuditNone\includeonly{}\fi
+\begin{document}
+\include{history-include-a}
+\include{history-include-b}
+Across: \wref{a,b,c}. Within: \wref{b,c,d}.
+\section{Root section}
+\refstepcounter{caseitem}
+\refstepcounter{caseitem}\label{rootb}
+\refstepcounter{caseitem}\label{rootc}
+Root: \wref{last-in-a,rootb,rootc}.
+\end{document}

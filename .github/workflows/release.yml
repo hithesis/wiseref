@@ -1,0 +1,84 @@
+# Copyright (C) 2026 Junhao Wu. LPPL 1.3c or later.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, verify, and publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    container:
+      image: ghcr.io/xu-cheng/texlive-debian:20261001@sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e
+    defaults:
+      run:
+        shell: bash
+    env:
+      LANG: C.UTF-8
+      CI_TEXLIVE_IMAGE: ghcr.io/xu-cheng/texlive-debian:20261001@sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e
+      max_print_line: '1000'
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up test tools
+        uses: ./.github/actions/setup-test-tools
+      - name: Set up Yinshui fonts
+        uses: ./.github/actions/setup-yinshui
+      - name: Verify release tag matches wiseref.dtx
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 test/release.py --check-tag "$RELEASE_TAG"
+      - name: Run regression suites
+        run: make check
+      - name: Build manuals and CTAN archive
+        run: make ctan
+      - name: Verify shipped examples from unpacked CTAN archive
+        run: make check-examples
+      - name: Extract release notes from README.md
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+
+          tag = os.environ['RELEASE_TAG']
+          readme = pathlib.Path('README.md').read_text(encoding='utf-8')
+          pattern = re.compile(
+              rf'^###\s+{re.escape(tag)}\b[^\n]*\n(.*?)(?=^##\s|^###\s|\Z)',
+              re.M | re.S,
+          )
+          match = pattern.search(readme)
+          body = match.group(1).strip() if match else f'Release `{tag}` of `wiseref`.'
+          notes = (
+              f'## wiseref {tag}\n\n'
+              f'{body}\n\n'
+              '### Assets\n\n'
+              f'- `wiseref-{tag}.zip`: CTAN release archive.\n'
+              '- `wiseref-en.pdf`, `wiseref-zh.pdf`: English and Chinese user manuals.\n'
+              '- `SHA256SUMS`: SHA-256 checksums for the release archives.\n'
+          )
+          pathlib.Path('dist/release-notes.md').write_text(notes, encoding='utf-8')
+          PY
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: wiseref ${{ github.ref_name }}
+          body_path: dist/release-notes.md
+          files: |
+            wiseref-en.pdf
+            wiseref-zh.pdf
+            dist/wiseref-${{ github.ref_name }}.zip
+            dist/SHA256SUMS

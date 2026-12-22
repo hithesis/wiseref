@@ -33,6 +33,7 @@ def check(language):
     expected = {
         'live.quick': ('Figure 1', '图1'),
         'live.mixed': ('Figures 1 and 2, Table 1 and Equation (3)', '图1、2，表1和式(3)'),
+        'live.wrefopts': ('See 1 for details', '见1 所示'),
         'live.french': ('Figures 1 et 2 et Table 1', 'Figures 1 et 2 et Table 1'),
         'live.suffix-name': ('1 Figure', '1图'),
         'live.format': ('Equation [3]', '式[3]'),
@@ -52,6 +53,11 @@ def check(language):
         'row.empty': ('2', '2'),
         'row.raw-equation': ('(3)', '(3)'),
         'row.star': ('Figure 1', '图1'),
+        'row.flag-s': ('Figure 1', 'Figure 1'),
+        'row.flag-u': ('FIGURE 1', 'FIGURE 1'),
+        'row.flag-l': ('table 1', 'table 1'),
+        'row.flag-p': ('figures 1', 'figures 1'),
+        'row.flag-sp': ('Figures 1', 'Figures 1'),
     }
     annotations = {}
     for index, page in enumerate(reader.pages):

@@ -1,0 +1,124 @@
+\wiserefsetup{lang=en,langs={en={
+  figure={prefix={figure~},prefix-plural={figures~}},
+  table={prefix={table~},prefix-plural={tables~}},
+  equation={prefix={equation~},prefix-plural={equations~}}}}}
+\newcommand\FlagCase[2]{\par\noindent CASE-#1-BEGIN #2 CASE-#1-END\par}
+\newcommand\FlagName{photo}
+\begin{document}
+\section{Targets}\label{section}
+\begin{figure}[htbp]\caption{First}\label{a}\end{figure}
+\begin{figure}[htbp]\caption{Second}\label{b}\end{figure}
+\begin{figure}[htbp]\caption{Third}\label{c}\end{figure}
+\begin{table}[htbp]\caption{Table}\label{t}\end{table}
+\begin{equation}a=b\label{e}\end{equation}
+\begin{equation}a=c\tag{MiX}\label{tag}\end{equation}
+\begin{equation}a=d\tag*{MiX}\label{bare}\end{equation}
+\clearpage
+\FlagCase{default}{\wref{a}}
+\FlagCase{empty}{\wref<>{a}}
+\FlagCase{s}{\wref<s>{a}}
+\FlagCase{u}{\wref<u>{a}}
+{\wiserefsetup{figure={prefix={FIGURE~},prefix-plural={FIGURES~}}}
+ \FlagCase{l}{\wref<l>{a}}
+ \FlagCase{lp}{\wref<lp>{a}}}
+\FlagCase{p}{\wref<p>{a}}
+\FlagCase{sp}{\wref<sp>{a}}
+\FlagCase{ps}{\wref<ps>{a}}
+\FlagCase{up}{\wref<up>{a}}
+\FlagCase{pu}{\wref<pu>{a}}
+\FlagCase{pl}{\wref<pl>{a}}
+\FlagCase{repeat}{\wref<sspp>{a}}
+\FlagCase{spaces}{\wref< s p >{a}}
+\FlagCase{plural}{\wref<s>{a,b}}
+\FlagCase{mixed}{\wref<s>{a,t}}
+\FlagCase{three}{\wref<s>{a,t,b}}
+\FlagCase{mixedu}{\wref<u>{a,t}}
+\FlagCase{mixedp}{\wref<p>{a,t}}
+\FlagCase{mixedsp}{\wref<sp>{a,t}}
+{\wiserefsetup{sort=true,compress=true}
+ \FlagCase{range}{\wref<sp>{c,a,b}}}
+\FlagCase{prefix}{\wref<u>[Photo~]{a}}
+\FlagCase{suffix}{\wref<u>{a}[~Tail]}
+\FlagCase{both}{\wref<up>[photo~]{a}[~tail]}
+\FlagCase{clear}{\wref<u>[]{a}[]}
+\FlagCase{literal}{\wref<s>[figure~]{a}}
+{\wiserefsetup{figure={prefix={},suffix={~figure},suffix-plural={~figures}}}
+ \FlagCase{back}{\wref<s>{a}}
+ \FlagCase{backp}{\wref<sp>{a}}
+ \FlagCase{backu}{\wref<u>{a}}
+ \FlagCase{backlit}{\wref<s>{a}[~photo]}
+ \FlagCase{leadlit}{\wref<s>[see~]{a}}}
+{\wiserefsetup{figure={suffix={~tail}}}
+ \FlagCase{twos}{\wref<s>{a}}
+ \FlagCase{twou}{\wref<u>{a}}
+ \FlagCase{twolit}{\wref<u>[keep~]{a}}
+ \FlagCase{clearsuffix}{\wref<s>[]{a}}
+ \FlagCase{pluralfallback}{\wref<p>{a}}
+ {\wiserefsetup{figure={suffix-plural={}}}
+  \FlagCase{pluralempty}{\wref<p>{a}}
+  \FlagCase{pluraloverride}{\wref<up>[]{a}[~literal]}}
+ \FlagCase{pluralrestore}{\wref<p>{a}}}
+{\wiserefsetup{figure={prefix={(figure~},suffix={)}}}
+ \FlagCase{quoted}{\wref<s>{a}}}
+{\wiserefsetup{figure={prefix={\textbf{figure~MRI}~},suffix={~\textit{tail}}}}
+ \FlagCase{format}{\wref<s>{a}}
+ \FlagCase{formatu}{\wref<u>{a}}
+ \FlagCase{formatl}{\wref<l>{a}}}
+{\wiserefsetup{figure={prefix={\FlagName~}}}
+ \FlagCase{macro}{\wref<s>{a}}
+ \renewcommand\FlagName{image}
+ \FlagCase{changed}{\wref<s>{a}}}
+{\wiserefsetup{lang=auto}\renewcommand\figurename{photo}
+ \FlagCase{doc}{\wref<s>{a}}
+ \FlagCase{docp}{\wref<p>{a}}
+  \renewcommand\figurename{\FlagName}
+  \renewcommand\FlagName{image}
+ \FlagCase{doclate}{\wref<s>{a}}}
+\FlagCase{equation}{\wref<u>{e}}
+\FlagCase{tag}{\wref<u>{tag}}
+\FlagCase{bare}{\wref<u>{bare}}
+{\wiserefsetup{lang=fr,equation={prefix={équation~}}}
+ \FlagCase{accent}{\wref<s>{e}}
+ \FlagCase{accentu}{\wref<u>{e}}}
+{\wiserefsetup{lang=nl,figure={prefix={ijssel~figure~}}}
+ \FlagCase{dutch}{\wref<s>{a}}}
+{\wiserefsetup{lang=de,figure={prefix={straße~}}}
+ \FlagCase{german}{\wref<u>{a}}}
+\FlagCase{star}{\wref*<sp>{a}}
+\FlagCase{optsdefault}{\wrefopts{}{a}}
+\FlagCase{optsflags}{\wrefopts{flags=up,suffix={, keep}}{a}}
+\FlagCase{optsclear}{\wrefopts*{prefix={},suffix={}}{a}}
+\begingroup
+\catcode`\<=13 \catcode`\>=13
+\def<{(}\def>{)}
+\FlagCase{activeangle}{\wref<u>{a}}
+\FlagCase{activeprose}{<unchanged>}
+\catcode`\>=12
+\FlagCase{mixedangle}{\wref*<sp>{a}}
+\endgroup
+{\providecommand\href[2]{#2}
+ \wiserefsetup{links=numbers,figure={prefix={\href{https://example.invalid/MixedPath}{figure}~}}}
+ \FlagCase{uribase}{\wref{a}}
+ \FlagCase{uriupper}{\wref<u>{a}}}
+{\definecolor{MiXeD}{RGB}{20,40,60}
+ \wiserefsetup{figure={prefix={\textcolor{red}{figure}~},suffix={~\textcolor{MiXeD}{TaIl}}}}
+ \FlagCase{coloru}{\wref<u>{a}}
+ \FlagCase{colorl}{\wref<l>{a}}
+ \FlagCase{colors}{\wref<s>{a}}
+ \wiserefsetup{figure={prefix={{\color[RGB]{10,20,30}figure}~},suffix={}}}
+ \FlagCase{colormodel}{\wref<sp>{a}}}
+\FlagCase{after}{\wref{a}}
+{\wiserefsetup{links=numbers}
+ \FlagCase{numbers}{\wref<up>{a,b}}}
+{\wiserefsetup{links=none}
+ \FlagCase{none}{\wref<up>{a,b}}}
+\FlagCase{restore}{\wref{a}}
+\FlagCase{emptylist}{\wref<sp>[Head~]{}[~Tail]}
+\ExplSyntaxOn
+\msg_redirect_name:nnn{wiseref}{unknown-flag}{warning}
+\msg_redirect_name:nnn{wiseref}{conflicting-flags}{warning}
+\ExplSyntaxOff
+\FlagCase{recoverx}{\wref<px>{a}}
+\FlagCase{recoverc}{\wref<psu>{a}}
+\FlagCase{recoverafter}{\wref{a}}
+\end{document}

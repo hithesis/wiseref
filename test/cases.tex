@@ -93,4 +93,10 @@ Tags \ref{tag-with-parentheses} and \ref{tag-without-parentheses}.
 Panels \ref{panel-one} and \ref{panel-two}; appendix \ref{supplement}.
 \par
 REFERENCE-CHECK-END
+\ifdefined\chapter
+  {\setcounter{secnumdepth}{-1}\chapter{Unnumbered by depth}\label{chapter-depth}}
+  \ifdefined\backmatter
+    \backmatter\chapter{Back matter}\label{chapter-back}
+  \fi
+\fi
 \end{document}

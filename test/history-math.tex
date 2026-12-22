@@ -1,0 +1,20 @@
+% zref-clever #57 and #50: deferred type overrides and cloned align environments.
+\documentclass{article}
+\usepackage{amsthm,mathtools,hyperref,wiseref}
+\mathtoolsset{showonlyrefs}
+\numberwithin{equation}{section}
+\newtheorem{proposition}{Proposition}
+\NewEnvironmentCopy{copiedalign}{align}
+\wiserefsetup{lang=en,ineq={prefix={Inequality~},number-format={(#1)}}}
+\newcommand\AuditPair[1]{%
+ \section{Example}
+ \begin{equation}\wisereftype{ineq}\label{#1:a}\begin{split}a&<b\\&<c\end{split}\end{equation}
+ \begin{multline}\wisereftype{ineq}\label{#1:b}a<b\\<c\end{multline}
+ \wref{#1:a}; \wref{#1:b}.}
+\begin{document}
+\AuditPair{one}\AuditPair{two}
+\begin{proposition}
+  \begin{copiedalign}e&=f\label{copy}\end{copiedalign}
+\end{proposition}
+\wref{copy}.
+\end{document}

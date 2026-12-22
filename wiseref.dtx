@@ -14,18 +14,62 @@
 \ifdefined\WiseManualChinese\WiseDocEnglishfalse\fi
 \documentclass[a4paper]{ltxdoc}
 \ifWiseDocEnglish
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{fontspec}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}
+  {\newfontfamily\WiseDocZh{YinshuiSong-Regular.ttf}}
+  {\newfontfamily\WiseDocZh{FandolSong-Regular.otf}}
+\newfontfamily\WiseDocJa{HaranoAjiMincho-Regular.otf}
 \else
-\usepackage[scheme=plain,fontset=fandol]{ctex}
+\usepackage[scheme=plain,fontset=none]{ctex}
 \usepackage{lmodern}
-\setCJKfamilyfont{wiserefmanualmono}{FandolFang-Regular.otf}[AutoFakeBold=2,AutoFakeSlant=.2]
-\renewcommand\CJKttdefault{wiserefmanualmono}
+\IfFileExists{ctex-fontset-yinshui.def}
+  {\ctexset{fontset=yinshui}%
+   \setCJKfamilyfont{wiserefmanualmono}{YinshuiZhuqueFang-Regular.ttf}[AutoFakeBold=2,AutoFakeSlant=.2]%
+   \renewcommand\CJKttdefault{wiserefmanualmono}}
+  {\IfFontExistsTF{YinshuiSong-Regular.ttf}
+    {\setCJKmainfont{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf,ItalicFont=YinshuiWenKai-Regular.ttf]%
+     \setCJKsansfont{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
+     \setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}[AutoFakeBold=2,AutoFakeSlant=.2]%
+     \setCJKfamilyfont{zhsong}{YinshuiSong-Regular.ttf}[BoldFont=YinshuiSong-Bold.ttf]%
+     \setCJKfamilyfont{zhhei}{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]%
+     \setCJKfamilyfont{zhkai}{YinshuiWenKai-Regular.ttf}%
+     \setCJKfamilyfont{zhfs}{YinshuiZhuqueFang-Regular.ttf}[AutoFakeBold=2,AutoFakeSlant=.2]%
+     \NewDocumentCommand\songti{}{\CJKfamily{zhsong}}%
+     \NewDocumentCommand\heiti{}{\CJKfamily{zhhei}}%
+     \NewDocumentCommand\kaishu{}{\CJKfamily{zhkai}}%
+     \NewDocumentCommand\fangsong{}{\CJKfamily{zhfs}}}
+    {\ctexset{fontset=fandol}%
+     \setCJKfamilyfont{wiserefmanualmono}{FandolFang-Regular.otf}[AutoFakeBold=2,AutoFakeSlant=.2]%
+     \renewcommand\CJKttdefault{wiserefmanualmono}}}
+\setCJKfamilyfont{wisedocja}{HaranoAjiMincho-Regular.otf}
+\newcommand\WiseDocZh{}
+\newcommand\WiseDocJa{\CJKfamily{wisedocja}}
 \fi
+\IfFontExistsTF{cmunrm.otf}
+  {\newfontfamily\WiseDocCmu{cmunrm.otf}[Ligatures=TeX]}
+  {\IfFontExistsTF{FreeSerif.otf}
+    {\newfontfamily\WiseDocCmu{FreeSerif.otf}[Ligatures=TeX]}
+    {\IfFontExistsTF{DejaVuSerif.ttf}
+      {\newfontfamily\WiseDocCmu{DejaVuSerif.ttf}[Ligatures=TeX]}
+      {\newfontfamily\WiseDocCmu{Times New Roman}[Ligatures=TeX]}}}
+\IfFontExistsTF{Amiri-Regular.ttf}
+  {\newfontfamily\WiseDocAr{Amiri-Regular.ttf}[Renderer=HarfBuzz,Script=Arabic,Ligatures=TeX]}
+  {\IfFontExistsTF{FreeSerif.otf}
+    {\newfontfamily\WiseDocAr{FreeSerif.otf}[Renderer=HarfBuzz,Script=Arabic,Ligatures=TeX]}
+    {\IfFontExistsTF{DejaVuSans.ttf}
+      {\newfontfamily\WiseDocAr{DejaVuSans.ttf}[Renderer=HarfBuzz,Script=Arabic,Ligatures=TeX]}
+      {\IfFontExistsTF{Times New Roman}
+        {\newfontfamily\WiseDocAr{Times New Roman}[Renderer=HarfBuzz,Script=Arabic,Ligatures=TeX]}
+        {\newfontfamily\WiseDocAr{Arial}[Renderer=HarfBuzz,Script=Arabic,Ligatures=TeX]}}}}
+\newcommand\WiseDocLangRow[4]{%
+  \texttt{#1}, \texttt{#2} & \begingroup\wiserefsetup{lang=#1}#3\wref*{picture-a,picture-b,table-a}#4\endgroup
+  & \begingroup\wiserefsetup{lang=#1,compress=true}#3\wref*{picture-a,picture-b,picture-c}#4\endgroup
+  & \begingroup\wiserefsetup{lang=#1}#3\wref*{chapter}\enspace\wref*{equation}#4\endgroup}
 \newcommand\WiseDocText[2]{\ifWiseDocEnglish#1\else#2\fi}
-\usepackage[left=32mm,right=24mm,top=23mm,bottom=24mm,
-  headheight=14pt,headsep=7mm,footskip=10mm,marginparwidth=24mm,marginparsep=4mm]{geometry}
-\usepackage{amsmath,booktabs,listings,xcolor,caption,titlesec,fancyhdr,enumitem}
+\newcommand\WiseDocPkg[1]{\textsf{#1}}
+\usepackage[left=35mm,right=26mm,top=25mm,bottom=26mm,
+  headheight=14pt,headsep=8mm,footskip=11mm,marginparwidth=26mm,marginparsep=4mm]{geometry}
+\usepackage{amsmath,booktabs,listings,xcolor,caption,titlesec,fancyhdr,enumitem,hologo}
 \definecolor{WiseAccent}{HTML}{28566C}
 \definecolor{WiseInk}{HTML}{24313B}
 \definecolor{WiseSoft}{HTML}{F3F6F8}
@@ -41,9 +85,9 @@
 \titleformat{\section}{\Large\sffamily\bfseries\color{WiseAccent}}{\thesection}{.75em}{}
 \titleformat{\subsection}{\large\sffamily\bfseries\color{WiseInk}}{\thesubsection}{.75em}{}
 \titleformat{\subsubsection}{\normalsize\sffamily\bfseries\color{WiseInk}}{\thesubsubsection}{.75em}{}
-\titlespacing*{\section}{0pt}{2.1ex plus .4ex}{1.1ex}
-\titlespacing*{\subsection}{0pt}{1.7ex plus .3ex}{.8ex}
-\titlespacing*{\subsubsection}{0pt}{1.4ex plus .3ex}{.6ex}
+\titlespacing*{\section}{0pt}{3.2ex plus .6ex minus .2ex}{1.4ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{2.5ex plus .5ex minus .2ex}{1.0ex plus .15ex}
+\titlespacing*{\subsubsection}{0pt}{1.8ex plus .3ex minus .1ex}{.7ex plus .1ex}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{WiseAccent}wiseref}
 \fancyhead[R]{\small\sffamily\nouppercase{\rightmark}}
@@ -51,18 +95,30 @@
 \renewcommand\headrulewidth{.3pt}
 \renewcommand\sectionmark[1]{\markboth{\thesection\quad #1}{\thesection\quad #1}}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\thepage}\renewcommand\headrulewidth{0pt}}
-\setlist[itemize]{leftmargin=1.6em,topsep=4pt,itemsep=2pt,parsep=0pt}
-\lstset{language=[LaTeX]TeX,basicstyle=\small\ttfamily,
+\setlist[itemize]{leftmargin=1.6em,topsep=5pt,itemsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.8em,topsep=5pt,itemsep=3pt,parsep=0pt}
+\setlist[description]{topsep=6pt,itemsep=4pt,parsep=0pt}
+\lstset{language=[LaTeX]TeX,basicstyle=\linespread{1.12}\selectfont\small\ttfamily,
   columns=fullflexible,keepspaces=true,breaklines=true,
   keywordstyle=\color{WiseAccent}\bfseries,commentstyle=\color{gray}\itshape,
-  showstringspaces=false,frame=single,framerule=.3pt,framesep=6pt,
+  showstringspaces=false,frame=single,framerule=.3pt,framesep=7pt,
+  xleftmargin=7.3pt,xrightmargin=7.3pt,
   rulecolor=\color{WiseBorder},backgroundcolor=\color{WiseSoft},
-  aboveskip=6pt,belowskip=6pt,gobble=2}
+  aboveskip=8pt,belowskip=8pt,gobble=2}
 \AddToHook{env/lstlisting/before}{\par\noindent\begin{minipage}{\linewidth}}
 \AddToHook{env/lstlisting/after}{\end{minipage}\par}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{.45em}
-\linespread{1.04}
+\setlength{\footnotesep}{8pt}
+\setlength{\skip\footins}{12pt plus 4pt minus 2pt}
+\ifWiseDocEnglish
+  \setlength{\parskip}{.58em plus .12em minus .06em}
+  \linespread{1.16}
+  \renewcommand\arraystretch{1.15}
+\else
+  \setlength{\parskip}{.66em plus .14em minus .08em}
+  \linespread{1.32}
+  \renewcommand\arraystretch{1.20}
+\fi
 \makeatletter
 \renewcommand\maketitle{%
   \thispagestyle{plain}%
@@ -74,20 +130,38 @@
 \cs_generate_variant:Nn\tl_replace_all:Nnn{Nee}
 \cs_new_protected:Npn\WiseDocCode #1
   {\group_begin:
-   \small\ttfamily\raggedright
+   \linespread{1.12}\selectfont\small\ttfamily\raggedright
    \tl_set:Ne\l_tmpa_tl{\tl_to_str:n{#1}}
    \tl_replace_all:Nee\l_tmpa_tl{\c_hash_str\c_hash_str}{\c_hash_str}
    \tl_use:N\l_tmpa_tl\par
    \group_end:}
+\cs_new_protected:Npn\WiseDocSince #1#2#3#4#5
+  {\texorpdfstring
+     {\hfill{\normalfont\footnotesize\sffamily\color{gray}%
+       \tl_if_blank:nTF {#4}
+         {\WiseDocText{New:~#2~(#3)}{新增于~#2~(#3)}}
+         {\WiseDocText{#2,~updated~#4~(#5)}{#2，修订于~#4~(#5)}}}}
+     {}}
+\cs_new_protected:Npn\WiseDocCmd #1#2#3#4#5#6
+  {\par\noindent
+   \DescribeMacro{#1}%
+   #2\hfill
+   {\normalfont\footnotesize\sffamily\color{gray}%
+     \tl_if_blank:nTF {#5}
+       {\WiseDocText{New:~#3~(#4)}{新增于~#3~(#4)}}
+       {\WiseDocText{#3,~updated~#5~(#6)}{#3，修订于~#5~(#6)}}}%
+   \par\nobreak}
+\cs_new_protected:Npn\WiseDocRelease #1#2
+  {\par\addvspace{8pt}\noindent{\sffamily\bfseries\color{WiseInk}#1\enspace(#2)}\par\nobreak}
 \ExplSyntaxOff
-% Manual-only counters and real label targets; no auxiliary records are fabricated.
+% Manual-only counters and targets for the live examples.
 \newcounter{WiseDocExample}
 \newcounter{WiseDocChapter}
 \newcounter{experiment}
 \newcommand\WiseDocLive[4]{%
-  \par\addvspace{7pt}\noindent\begin{minipage}{\linewidth}%
+  \par\addvspace{8pt}\noindent\begin{minipage}{\linewidth}%
   \refstepcounter{WiseDocExample}%
-  \setlength\fboxsep{7pt}\setlength\fboxrule{.3pt}%
+  \setlength\fboxsep{8pt}\setlength\fboxrule{.3pt}%
   \fcolorbox{WiseBorder}{WiseSoft}{%
     \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
       {\small\sffamily\bfseries\color{WiseAccent}%
@@ -95,21 +169,21 @@
       \if\relax\detokenize{#3}\relax\else\WiseDocCode{#3}\fi
       \WiseDocCode{#4}%
       \smallskip{\color{WiseBorder}\hrule}\smallskip
-      {\footnotesize\sffamily\color{WiseInk}\WiseDocText{Live result}{实际效果}}\par
+      {\footnotesize\sffamily\color{WiseInk}\WiseDocText{Live result}{实际效果}}\par\smallskip
       \begingroup #3%
         \noindent\hypertarget{live.#1}{}#4\par
       \endgroup
     \end{minipage}}%
-  \end{minipage}\par\addvspace{4pt}}
+  \end{minipage}\par\addvspace{6pt}}
 \newcommand\WiseDocRow[2]{\hypertarget{row.#1}{}#2}
 \newcommand\WiseDocLinkRow[2]{%
   \begingroup\wiserefsetup{links=#2}%
     \hypertarget{live.#1}{}\wref[Head~]{picture-a,picture-b}[~Tail]%
   \endgroup}
 \newcommand\WiseDocLinkPanel{%
-  \par\addvspace{7pt}\noindent\begin{minipage}{\linewidth}%
+  \par\addvspace{8pt}\noindent\begin{minipage}{\linewidth}%
   \refstepcounter{WiseDocExample}%
-  \setlength\fboxsep{7pt}\setlength\fboxrule{.3pt}%
+  \setlength\fboxsep{8pt}\setlength\fboxrule{.3pt}%
   \fcolorbox{WiseBorder}{WiseSoft}{%
     \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
       {\small\sffamily\bfseries\color{WiseAccent}%
@@ -125,7 +199,7 @@
         \texttt{links=numbers-and-affixes} & \WiseDocLinkRow{links-affixes}{numbers-and-affixes}
       \end{tabular}
     \end{minipage}}%
-  \end{minipage}\par\addvspace{4pt}}
+  \end{minipage}\par\addvspace{6pt}}
 \newcommand\WiseDocTargets{%
   \begin{minipage}{\linewidth}
     \begin{minipage}[t]{.30\linewidth}\centering
@@ -168,94 +242,77 @@
 %</driver>
 % \fi
 %
-% \title{\textsf{wiseref}\\\WiseDocText{User manual}{用户手册}}
+% \title{\WiseDocPkg{wiseref}\\\WiseDocText{User manual}{用户手册}}
 % \author{\WiseDocText{Junhao Wu}{吴俊豪}}
-% \date{2026/10/10\qquad v1.2026a}
+% \date{2026/12/09\qquad v1.2026b}
 % \maketitle
+% \changes{v1.2026a}{2026/10/10}{Initial CTAN release: \cs{wref}, \cs{wiserefsetup}, \cs{wisereftype}, \cs{wiserefRecord}, twelve built-in language profiles, sorting/ranges, and selectable link scopes.}
+% \changes{v1.2026b}{2026/12/09}{Added \cs{wref} short flags (\texttt{<s/u/l/p>}), \cs{wrefopts}, \cs{wiserefContext}, \cs{wiserefMathLabel}, BCP-47 fallback, locale-aware casing, line/endnote targets, counter-context domains, and lazy built-in profile loading.}
 %
-% \section*{\WiseDocText{About wiseref}{用途}}
+% \section*{\WiseDocText{Overview}{概述}}
 % \ifWiseDocEnglish
-% wiseref adds type names to cross-references and formats lists of labels.
-% Instead of writing \texttt{Figure}\verb|~\ref{picture}|, use
-% \verb|\wref{picture}| and configure the wording in one place.
-% Names may appear before or after numbers; number formats and list separators
-% can be set independently.
-% \begin{itemize}
-% \item Types are read from label records, so label names need no special prefixes.
-% \item Omitted prefix/suffix arguments keep the settings; empty arguments clear them.
-% \item Number formatting changes the reference text, not the counter's numbering.
-% \item Lists support grouping, sorting, ranges, and a choice of linked text.
-% \end{itemize}
-% Hyperref's \cs{autoref} adds type names, and cleveref and zref-clever also
-% format reference lists. Wiseref offers a prefix/suffix interface with separate
-% number formats. Special counters may need additional settings or an adapter.
-% Language profiles contain singular and plural names; they do not handle
-% grammatical inflection. The document supplies fonts and text direction.
+% \WiseDocPkg{wiseref} attaches type names to cross-references and formats
+% multi-label lists: \verb|\wref{picture}| replaces manual wording such as
+% \texttt{Figure}\verb|~\ref{picture}| while centralizing terminology, number
+% formatting, separators, and hyperlink scope in one setup block.
+%
+% During compilation the package records each object's type alongside the
+% standard \cs{label} entry, which removes any need for label naming
+% conventions. Because group affixes and per-number formatting are configured
+% independently, type names can sit either before or after numbers without
+% altering underlying counters. Twelve built-in language profiles supply
+% standalone singular and plural terms, leaving grammatical case inflection,
+% font selection, and text direction under the document's own control.
 % \else
-% wiseref 为交叉引用添加类型名称，也可一次引用多个标签。
-% 例如，把 \verb|图\ref{picture}| 写成 \verb|\wref{picture}|，
-% 再统一设置“图”的名称、编号格式和连接词。名称既可放在编号前，也可放在编号后。
-% \begin{itemize}
-% \item 从标签记录读取类型，标签名无须约定前缀。
-% \item 前后缀参数省略时沿用设置，留空时清除，也可为单次引用另行指定。
-% \item 编号格式只改变引用的显示方式，不改变计数器编号。
-% \item 多标签可分组、排序或压缩为范围，链接范围也可配置。
-% \end{itemize}
-% hyperref 的 \cs{autoref} 能添加类型名，cleveref 和 zref-clever 也能处理引用列表。
-% wiseref 使用前后缀接口，并将编号格式单独设置。
-% 特殊计数器可能需要补充配置或编写适配。
-% 语言预设包含单复数名称，不自动处理语法变格；字体和文字方向由文档设置。
+% \WiseDocPkg{wiseref} 可为 \hologo{LaTeX} 交叉引用附加类型名称并统一编排多标签列表：
+% 只需输入 \verb|\wref{picture}|，即可替代手工输入的 \verb|图\ref{picture}|，
+% 并将名称词形、编号格式、列表连接词与超链接范围集中到同一处配置。
+%
+% 编译时，宏包会随标准 \cs{label} 一并记录目标的对象类型，因此您无需为标签约定任何命名前缀。
+% 引用组的前后缀与单个编号的显示格式相互独立，使类型名称既能置于编号之前，也能置于编号之后，
+% 同时完全不影响底层计数器。宏包内置了十二种语言预设以提供独立的单复数词形，
+% 而语法变格、字体配置与文字方向则交由文档本身控制。
 % \fi
 %
-% \section{\WiseDocText{Installation and first use}{安装与入门}}
+% \section{\WiseDocText{Installation and basic usage}{安装与基本用法}}
 % \ifWiseDocEnglish
-% The package requires LaTeX 2023-06-01 or later and works with LuaLaTeX,
-% XeLaTeX, and pdfLaTeX. Place \texttt{wiseref.sty} beside the main document,
-% or install it in a local TEXMF tree. To extract it from the source, run
-% \texttt{xetex wiseref.ins}. The document supplies its own fonts and math
-% environments; wiseref does not load a CJK backend or amsmath.
+% \WiseDocPkg{wiseref} requires \hologo{LaTeX} 2023-06-01 or newer and runs on \hologo{LuaLaTeX},
+% \hologo{XeLaTeX}, and \hologo{pdfLaTeX}. Extract \texttt{wiseref.sty} with
+% \texttt{xetex wiseref.ins} or \texttt{luatex wiseref.ins}\footnote{Unicode
+% engines such as \hologo{XeTeX} and \hologo{LuaTeX} preserve UTF-8 strings in
+% the built-in language profiles without escaping them as traditional 8-bit
+% \texttt{tex} would.}, then place the resulting file beside your source
+% document or in a local TEXMF tree.
 % \else
-% 宏包要求 LaTeX 2023-06-01 或更新版本，支持 LuaLaTeX、XeLaTeX 和 pdfLaTeX。
-% 将 \texttt{wiseref.sty} 放在主文档所在目录，或安装到本地 TEXMF 目录。
-% \par
-% 运行 \texttt{xetex wiseref.ins} 可从源码提取宏包。
-% 字体和数学环境由文档提供，wiseref 不会加载中文排版后端或 amsmath。
+% 本宏包要求 \hologo{LaTeX} 2023-06-01 或更新版本，支持 \hologo{LuaLaTeX}、\hologo{XeLaTeX} 与 \hologo{pdfLaTeX}。
+% 请运行 \texttt{xetex wiseref.ins} 或 \texttt{luatex wiseref.ins} 从源码提取 \texttt{wiseref.sty}%
+% \footnote{提取阶段选用支持原生 UTF-8 的 \hologo{XeTeX} 或 \hologo{LuaTeX} 而非传统 8 位 \texttt{tex}，是为了完整保留内置语言预设中的多语种字符。}，
+% 再将其置于待编译的 \texttt{.tex} 文件所在目录或本地 TEXMF 路径下。
 % \fi
 % \ifWiseDocEnglish
 % \begin{lstlisting}
-% \usepackage{amsmath}  % If the document contains math displays
+% \usepackage{amsmath}  % Optional, for math displays
 % \usepackage{wiseref}
-% \usepackage{hyperref} % Optional: load near the end of the package list
+% \usepackage{hyperref} % Optional; load near the end of the preamble
 % \end{lstlisting}
 % \else
 % \begin{lstlisting}
 % \usepackage{amsmath}  % 按需加载数学环境
 % \usepackage{wiseref}
-% \usepackage{hyperref} % 可选，通常靠后加载
+% \usepackage{hyperref} % 可选，按惯例放在导言区靠后位置
 % \end{lstlisting}
 % \fi
 % \ifWiseDocEnglish
-% Load hyperref near the end of the package list, subject to any package-specific
-% ordering requirements. Both amsmath and hyperref may be loaded before or after
-% wiseref. The default, \texttt{lang=auto}, follows the current babel
-% or polyglossia language. Without a language manager, a loaded ctex Chinese
-% scheme selects Chinese; otherwise English is the fallback. Existing document
-% names are still inherited. Other Chinese documents may select \texttt{lang=zh};
-% fonts remain the document's responsibility.
+% Both \WiseDocPkg{amsmath} and \WiseDocPkg{hyperref} may be loaded before or after \WiseDocPkg{wiseref},
+% keeping \WiseDocPkg{hyperref} near the end of the preamble as usual. Under the default
+% \texttt{lang=auto}, the reference language follows the active language
+% manager or a loaded \WiseDocPkg{ctex} Chinese scheme (Section~\ref{sec:languages}). Mark
+% targets with standard \cs{label} commands and cite them with \cs{wref}:
 % \else
-% hyperref 通常放在宏包加载列表的靠后位置，并遵循其他宏包的加载顺序要求。
-% amsmath 和 hyperref 均可在 wiseref 之前或之后加载。
-% 默认的 \texttt{lang=auto} 跟随 babel 或 polyglossia 的当前语言。
-% 没有语言管理宏包时，已加载的 ctex 中文 scheme 会选择中文，否则采用英语默认设置；
-% 文档现有的类型名称仍会被继承。其他中文文档可显式设置 \texttt{lang=zh}。
-% 字体仍由文档配置。
-% \fi
-%
-% \ifWiseDocEnglish
-% Use the standard \cs{label} command to mark a target, then refer to it with
-% \cs{wref}:
-% \else
-% 使用标准的 \cs{label} 命令标记对象，再通过 \cs{wref} 引用：
+% 无论将 \WiseDocPkg{amsmath} 或 \WiseDocPkg{hyperref} 置于 \WiseDocPkg{wiseref} 之前还是之后，宏包都能正常协同，
+% 不过 \WiseDocPkg{hyperref} 应按惯例尽量靠后加载。在默认的 \texttt{lang=auto} 设置下，
+% 引用语言会自动跟随当前语言管理宏包或已加载的 \WiseDocPkg{ctex} 中文模式（详见第\ref{sec:languages}节）。
+% 随后，您只需照常通过 \cs{label} 标记目标，并在正文中使用 \cs{wref} 引用：
 % \fi
 % \ifWiseDocEnglish
 % \begin{lstlisting}
@@ -277,34 +334,36 @@
 % \end{lstlisting}
 % \fi
 % \ifWiseDocEnglish
-% Compile again after first loading the package or changing labels.
-% Use latexmk, or compile at least twice and check the log for rerun requests.
+% Because \WiseDocPkg{wiseref} reads recorded type metadata back from the
+% \texttt{.aux} file on the next pass, compile at least twice (or run
+% \texttt{latexmk}) whenever you first load the package or edit labels.
 % \else
-% 首次加载宏包或修改标签后，需要再次编译。可使用 latexmk，
-% 或至少编译两次，再按日志提示决定是否继续编译。
+% 由于宏包需要在下一轮编译时从 \texttt{.aux} 辅助文件读回类型元数据，
+% 首次加载宏包或增删标签后，请至少编译两次（或借助 \texttt{latexmk} 自动重跑），
+% 直到日志不再提示重新编译。
 % \fi
-% \WiseDocLive{quick}{\WiseDocText{First reference}{第一个引用}}{}{\wref{structure}}
+% \WiseDocLive{quick}{\WiseDocText{Basic reference}{基本引用}}{}{\wref{structure}}
 %
 % \section{\WiseDocText{Reference commands}{引用命令}}
-% \DescribeMacro{\wref}
+% \WiseDocCmd{\wref}{\cs{wref}\texttt{*<\WiseDocText{flags}{标志}>}\oarg{\WiseDocText{prefix}{前缀}}\marg{\WiseDocText{label list}{标签列表}}\oarg{\WiseDocText{suffix}{后缀}}}{v1.2026a}{2026-10-10}{v1.2026b}{2026-12-09}
 % \ifWiseDocEnglish
-% \cs{wref}\oarg{prefix}\marg{label list}\oarg{suffix}.
-% Each optional argument overrides one affix for this call. Omit an argument
-% to keep the configured value; provide an empty argument to remove it.
-% The starred form, \cs{wref*}, produces no links. The standard commands
-% \cs{ref}, \cs{pageref}, and \cs{eqref} retain their usual roles.
-% \else
-% 命令形式为 \cs{wref}\oarg{前缀}\marg{标签列表}\oarg{后缀}。
-% 可选参数只覆盖本次引用的对应前后缀：省略参数时继承设置，显式留空时清除。
-% 星号形式 \cs{wref*} 不生成链接。标准命令 \cs{ref}、\cs{pageref} 和 \cs{eqref}
-% 仍按原来的方式工作。
-% \fi
+% The star, angle-bracket flags, and bracketed affixes are all optional,
+% while standard \cs{ref}, \cs{pageref}, and \cs{eqref} keep their original
+% behavior. Passing a bracketed argument overrides that affix for the current
+% call alone: omitting a bracket inherits the configured text, whereas an empty
+% bracket \texttt{[]} clears it. Likewise, the starred form \cs{wref*}
+% suppresses hyperlinks for that single call without changing the global
+% \texttt{links} setting.
 %
-% \ifWiseDocEnglish
-% The following results are produced by the commands themselves, using the
-% \hyperlink{manual.targets}{numbered targets at the end of this manual}.
+% Every output below is compiled live against the
+% \hyperlink{manual.targets}{demonstration targets at the end of this manual}:
 % \else
-% 下表结果由对应命令实际生成，使用\hyperlink{manual.targets}{本手册末尾的编号对象}。
+% 星号、尖括号标志与方括号前后缀均为可选，标准命令 \cs{ref}、\cs{pageref}
+% 与 \cs{eqref} 保持原有行为。方括号参数仅作用于当次调用：省略方括号会沿用当前配置，
+% 传入空的 \texttt{[]} 则清空对应前后缀；星号形式 \cs{wref*} 仅关闭当次调用的超链接，
+% 不会改变全局 \texttt{links} 选项。
+%
+% 下表结果均由对应命令实时编译生成，其目标位于\hyperlink{manual.targets}{手册末尾的示例页面}：
 % \fi
 % \begin{center}
 % \begin{tabular}{ll}
@@ -324,64 +383,224 @@
 % \end{tabular}
 % \end{center}
 % \ifWiseDocEnglish
-% Local affixes change reference text, not the target type, caption, or number.
-% Equation parentheses belong to the number format, so clearing both affixes
-% still leaves the parentheses.
+% \verb|\wref[]{equation}[]| keeps the surrounding parentheses because they
+% belong to \texttt{number-format} rather than to the group affixes.
 % \else
-% 局部前后缀只改变引用文字，不改变对象类型、图表标题或编号。
-% 公式括号属于编号格式，因此即使清除前后缀，括号仍然保留。
+% \verb|\wref[]{equation}[]| 会保留公式编号两侧的圆括号，因为括号由编号格式
+% \texttt{number-format} 添加，而非来自前后缀。
 % \fi
 %
-% \subsection{\WiseDocText{Multiple and mixed references}{多标签与混合引用}}
+% \subsection[\WiseDocText{Case and plural flags}{大小写与复数标志}]{\WiseDocText{Case and plural flags}{大小写与复数标志}\WiseDocSince{flags}{v1.2026b}{2026-12-09}{}{}}
 % \ifWiseDocEnglish
-% Separate labels with commas. Input order is preserved by default, and
-% adjacent targets of the same type form a group:
+% Place short flags in angle brackets immediately before any local prefix;
+% omitting the brackets or passing an empty \texttt{<>} leaves default output
+% unchanged:
 % \else
-% 标签之间用逗号分隔。默认保留输入顺序，相邻的同类型对象合为一组：
+% 短标志置于尖括号内并紧邻局部前缀之前；省略尖括号或传入空的 \texttt{<>} 时，
+% 引用按默认方式输出：
+% \fi
+% \begin{lstlisting}
+% \wref<sp>{picture}
+% \wref*<s>[Photo~]{picture}
+% \end{lstlisting}
+% \begin{center}
+% \begin{tabular}{ll}
+% \toprule
+% \WiseDocText{Flag}{标志} & \WiseDocText{Effect}{作用} \\
+% \midrule
+% \texttt{s} & \WiseDocText{Titlecase the first letter of the first group}{第一组首字母转为句首大写} \\
+% \texttt{u} & \WiseDocText{Uppercase configured affixes in every group}{各组配置前后缀转为全大写} \\
+% \texttt{l} & \WiseDocText{Lowercase configured affixes in every group}{各组配置前后缀转为全小写} \\
+% \texttt{p} & \WiseDocText{Force configured plural affixes in every group}{各组强制选用已配置的复数前后缀} \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+% \ifWiseDocEnglish
+% Flag letters are scanned literally without macro expansion, so active \WiseDocPkg{babel}
+% shorthands on \texttt{<} and \texttt{>} cannot interfere. You can combine
+% flags in any order without commas (spaces are ignored and repeated letters
+% are harmless, making \texttt{sp} and \texttt{ps} equivalent), whereas
+% mutually exclusive casing combinations such as \texttt{su}, unknown letters,
+% or an unclosed \texttt{<} raise an error.
+%
+% Among the casing flags, \texttt{s} capitalizes only the first letter of the
+% first group's prefix (or its suffix when the prefix is empty) without
+% altering later letters or groups, whereas \texttt{u} and \texttt{l} convert
+% both configured affixes across every group. Case conversion applies \hologo{LaTeX}
+% text-case rules\footnote{Under \texttt{lang=auto}, conversion picks up any
+% matching document casing variant (such as German \texttt{de-x-eszett}),
+% whereas an explicit \texttt{lang=\meta{name}} uses the profile's standard
+% language code.} for the active reference language while preserving standard
+% formatting commands and leaving numbers, equation tags, and connectors
+% untouched. Flag \texttt{p} extends the plural selection normally triggered by
+% multi-label groups to single-label calls, falling back to the singular form
+% if no plural affix is configured. Because \WiseDocPkg{wiseref} neither inflects
+% plural morphology nor detects sentence boundaries automatically, pass
+% \texttt{<s>} at sentence starts and declare \texttt{prefix-plural} or
+% \texttt{suffix-plural} whenever a distinct plural form is required. Any
+% explicit per-call \oarg{prefix} or \oarg{suffix} takes precedence over all
+% flags and prints verbatim (so \verb|\wref<u>[Photo~]{picture}| outputs
+% \texttt{Photo}), while empty brackets clear the corresponding affix.
+%
+% The table below switches locally to English with lowercase \texttt{figure}
+% names (keeping the default \texttt{Table} for \texttt{table-a}) so every
+% flag produces a visible change in both manual editions:
+% \else
+% 宏包按字面字符扫描标志而不展开宏，即使 \WiseDocPkg{babel} 激活了尖括号简写也能安全识别。
+% 多个标志可以按任意顺序连写且无需逗号（空白会被忽略，重复字母也没有副作用，因此
+% \texttt{sp} 与 \texttt{ps} 等价）；不过 \texttt{s}、\texttt{u}、\texttt{l}
+% 彼此互斥，混用（如 \texttt{su}）、传入未定义字母或遗漏闭合尖括号都会报错。
+%
+% 在大小写控制上，\texttt{s} 只将首组前缀的首字母转为句首大写（前缀为空时改为处理该组后缀），
+% 不改动其余字母与后续各组；\texttt{u} 与 \texttt{l} 则会转换每一组两侧的全部配置前后缀。
+% 转换遵循当前引用语言的 \hologo{LaTeX} 文本大小写规则%
+% \footnote{在 \texttt{lang=auto} 下，转换会同步采用匹配的文档大小写变体（例如德语
+% \texttt{de-x-eszett}）；显式指定 \texttt{lang=\meta{名称}} 时则采用对应预设的标准语言代码。}，
+% 保留常规格式命令，同时不影响编号、公式标记与连接词。\texttt{p} 标志则将原本只在多标签组启用的复数选择
+% 扩展至单标签引用，若该类型未配置复数前后缀，便回退至单数形式。由于宏包既不会自动推导复数词形，
+% 也不会判断句子边界，您在句首引用时请显式传入 \texttt{<s>}，需要特定复数词形时也须自行配置
+% \texttt{prefix-plural} 或 \texttt{suffix-plural}。当次调用显式传入的方括号前后缀始终优先于所有标志，
+% 并按原文输出（例如 \verb|\wref<u>[Photo~]{picture}| 输出 \texttt{Photo}），而空方括号会清除对应前后缀。
+%
+% 下表局部切换至英语并将 \texttt{figure} 设为小写（\texttt{table-a} 沿用默认的
+% \texttt{Table}），使全部四个标志的效果在中英文两版手册中都直观可见：
+% \fi
+% \begingroup
+% \wiserefsetup{lang=en,figure={prefix={figure~},prefix-plural={figures~}}}
+% \begin{center}
+% \begin{tabular}{ll}
+% \toprule
+% \WiseDocText{Input}{输入} & \WiseDocText{Live output}{实际输出} \\
+% \midrule
+% \verb|\wref<s>{picture}| & \WiseDocRow{flag-s}{\wref<s>{picture}} \\
+% \verb|\wref<u>{picture}| & \WiseDocRow{flag-u}{\wref<u>{picture}} \\
+% \verb|\wref<l>{table-a}| & \WiseDocRow{flag-l}{\wref<l>{table-a}} \\
+% \verb|\wref<p>{picture}| & \WiseDocRow{flag-p}{\wref<p>{picture}} \\
+% \verb|\wref<sp>{picture}| & \WiseDocRow{flag-sp}{\wref<sp>{picture}} \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+% \endgroup
+%
+% \subsection{\WiseDocText{Multiple and mixed labels}{多标签与混合引用}}
+% \ifWiseDocEnglish
+% \cs{wref} accepts a comma-separated label list and expands macros inside it
+% under safe active-character handling before splitting, so \WiseDocPkg{babel} shorthand
+% punctuation works reliably in label keys. Wrap any individual key containing
+% a literal comma in braces; an empty list produces no output:
+% \else
+% \cs{wref} 接受逗号分隔的标签列表，并在拆分前于安全激活字符环境下展开参数中的宏，
+% 从而防止 \WiseDocPkg{babel} 激活标点干扰标签键名。若单个标签名本身含有逗号，请以花括号将其括起；
+% 传入空列表则不产生任何输出：
 % \fi
 % \begin{lstlisting}
 % \wref{picture-a,picture-b,table-a,equation}
+% \wref{{sec,one},{sec,two}}
 % \end{lstlisting}
 % \ifWiseDocEnglish
-% The result appears below. A figure--table--figure input remains three groups
-% unless sorting is enabled.
-% Explicit local affixes apply to every group in the call. To change only one
-% type in a mixed list, use that type's configuration instead.
+% Unless \texttt{sort=true} is enabled, \WiseDocPkg{wiseref} preserves input order
+% and merges only adjacent labels of the same type, so a figure, table, figure
+% sequence forms three separate groups. Affixes wrap each group as a whole
+% whereas \texttt{number-format} formats every number individually (producing
+% ``Equations (1) and (2)''), linking each number to its own target while
+% leaving connectors unlinked. Because per-call bracketed affixes apply to
+% every group in the call, use \cs{wiserefsetup} whenever only one type in a
+% mixed list needs custom wording.
 % \else
-% 输出见下方示例。未启用排序时，“图、表、图”的输入仍分为三组。
-% 本次调用指定的前后缀用于每一组；只需修改其中某种类型时，设置该类型的配置项。
+% 未开启 \texttt{sort=true} 时，宏包保留输入顺序并仅合并相邻的同类标签，
+% 因此“图、表、图”会自然拆成三组。前后缀包裹整个引用组，而 \texttt{number-format}
+% 分别作用于组内各个编号（例如输出“式(1)、(2)”），各编号独立链接到自身目标，连接词则不带超链接。
+% 由于当次调用传入的方括号前后缀会作用于列表中的全部引用组，若您只想调整混合列表中某一种类型的称呼，
+% 请通过 \cs{wiserefsetup} 单独配置该类型。
 % \fi
 % \WiseDocLive{mixed}{\WiseDocText{Mixed reference list}{混合引用列表}}{}{\wref{picture-a,picture-b,table-a,equation}}
 %
+% \subsection{\WiseDocText{Key-value calls and PDF bookmarks}{键值调用与 PDF 书签}}
+% \WiseDocCmd{\wrefopts}{\cs{wrefopts}\texttt{*}\marg{\WiseDocText{options}{选项}}\marg{\WiseDocText{label list}{标签列表}}}{v1.2026b}{2026-12-09}{}{}
 % \ifWiseDocEnglish
-% Affixes surround the group; the number format applies to each number.
-% Thus equations can be printed as ``Equations (1) and (2)'', with parentheses
-% around each number. Each number links to its own target. Connectors are not linked.
+% \cs{wrefopts} provides a key-value counterpart to \cs{wref} with two
+% mandatory arguments for call-level options and labels. It accepts only
+% \texttt{prefix}, \texttt{suffix}, and \texttt{flags}: omitting \texttt{prefix}
+% or \texttt{suffix} inherits the configured affix, an empty value clears it,
+% and \cs{wrefopts*} disables hyperlinks, while body rendering reuses the same
+% pipeline as \cs{wref}:
+% \begin{lstlisting}
+% \wrefopts{prefix={See~},suffix={~for details}}{structure}
+% \wrefopts*{flags=up}{picture-a}
+% \end{lstlisting}
 % \else
-% 前后缀加在整组引用的两端，编号格式分别用于每个编号。
-% 例如公式组可以显示为“式(1)、(2)”，每个编号都有括号。
-% 各编号分别链接到自己的对象，连接词不带链接。
+% \cs{wrefopts} 是 \cs{wref} 的键值形式，依次接受调用级选项与标签列表两个必选参数。
+% 当前仅支持 \texttt{prefix}、\texttt{suffix} 与 \texttt{flags} 三个键：
+% 省略 \texttt{prefix} 或 \texttt{suffix} 时沿用当前配置，赋空值则清除对应前后缀，
+% 带星号的 \cs{wrefopts*} 关闭超链接，正文排版则完全复用 \cs{wref} 的引用处理流程：
+% \begin{lstlisting}
+% \wrefopts{prefix={见},suffix={~所示}}{structure}
+% \wrefopts*{flags=up}{picture-a}
+% \end{lstlisting}
+% \fi
+% \ifWiseDocEnglish
+% \WiseDocLive{wrefopts}{Key-value reference call}{}{\wrefopts{prefix={See~},suffix={~for details}}{structure}}
+% \else
+% \WiseDocLive{wrefopts}{键值形式调用}{}{\wrefopts{prefix={见},suffix={~所示}}{structure}}
+% \fi
+% \ifWiseDocEnglish
+% When \WiseDocPkg{hyperref} builds PDF bookmarks from headings, \cs{wref} degrades to bare
+% reference numbers in input order without affixes, sorting, or range
+% compression. Because \cs{wref} accepts an optional trailing \oarg{suffix}
+% after the label list, \WiseDocPkg{wiseref} has to pre-scan heading tokens before
+% \WiseDocPkg{hyperref} expands them so discarded suffixes never leak into the bookmark
+% string. That pre-scan covers direct \cs{wref} calls and simple
+% mandatory-argument wrappers (such as a \cs{newcommand} forwarding straight to
+% \cs{wref}, optionally after plain text), whereas conditional wrappers around
+% \cs{wref} fall outside its scope.
+%
+% \cs{wrefopts} solves that problem by placing \texttt{suffix} in the mandatory
+% options argument ahead of the label list, leaving no trailing bracket to
+% scan. Inside an expandable conditional wrapper, \hologo{TeX} evaluates the branch
+% itself while \cs{wrefopts} discards the options argument and outputs bare
+% numbers in input order:
+% \else
+% 当 \WiseDocPkg{hyperref} 根据标题生成 PDF 书签时，\cs{wref} 会退化为按标签输入顺序排列的纯编号，
+% 既不附带前后缀，也不沿用正文的排序与范围压缩。由于 \cs{wref} 在标签列表之后允许附带可选后缀
+% \oarg{后缀}，宏包必须在 \WiseDocPkg{hyperref} 展开标题前预扫描令牌流以剥离末尾后缀，防止其泄漏到书签文字中；
+% 不过该预扫描只覆盖直接调用 \cs{wref} 以及仅含必选参数、直接调用或转发 \cs{wref} 的普通封装宏
+% （引用前允许出现纯文本），无法处理包含条件分支的 \cs{wref} 封装。
+%
+% \cs{wrefopts} 将 \texttt{suffix} 前置到标签列表之前的必选选项参数中，末尾不再存在待扫描的可选方括号。
+% 因此将其嵌入可展开条件宏时，条件分支由 \hologo{TeX} 自行求值，\cs{wrefopts} 只需在书签中跳过选项参数，
+% 就能按输入顺序安全输出纯编号：
+% \fi
+% \begin{lstlisting}
+% \newif\ifDraftMode
+% \newcommand\MethodRef[1]{%
+%   \ifDraftMode\wrefopts{suffix={~draft}}{#1}%
+%   \else\wrefopts{suffix={~final}}{#1}\fi}
+% \end{lstlisting}
+% \ifWiseDocEnglish
+% This mechanism is limited to expandable conditionals rather than arbitrary
+% macros. Whenever you need custom bookmark wording instead of bare numbers,
+% supply it explicitly with \WiseDocPkg{hyperref}'s \cs{texorpdfstring} or a
+% \cs{pdfstringdefDisableCommands} definition:
+% \begin{lstlisting}
+% \section{\texorpdfstring{See \wref{structure}}{System structure}}
+% \end{lstlisting}
+% \else
+% 这一机制仅面向可展开的条件封装，并不能覆盖任意复杂宏。若标题中包含不可展开的自定义宏，
+% 或您希望书签显示自定义文字而非纯编号，请借助 \WiseDocPkg{hyperref} 的 \cs{texorpdfstring}，
+% 或通过 \cs{pdfstringdefDisableCommands} 提供专门的替代定义：
+% \begin{lstlisting}
+% \section{\texorpdfstring{见\wref{structure}}{系统结构}}
+% \end{lstlisting}
 % \fi
 %
 % \section{\WiseDocText{Configuration}{配置}}
-% \DescribeMacro{\wiserefsetup}
+% \WiseDocCmd{\wiserefsetup}{\cs{wiserefsetup}\marg{\WiseDocText{key-value list}{键值列表}}}{v1.2026a}{2026-10-10}{v1.2026b}{2026-12-09}
 % \ifWiseDocEnglish
-% \cs{wiserefsetup}\marg{key--value list} configures subsequent references.
-% Unspecified values remain unchanged, later settings replace earlier ones,
-% and changes made inside a TeX group remain local to that group.
-% \else
-% \cs{wiserefsetup}\marg{键值列表} 设置后续引用。
-% 未指定的值保持不变，后面的设置替换前面的同名设置。
-% 在 TeX 分组内修改时，设置只在该分组内生效。
-% \fi
-% \ifWiseDocEnglish
-% Settings are passed to \cs{wiserefsetup} after loading the package, not as
-% \cs{usepackage} options. Enclose values containing commas in braces.
-% \else
-% 设置应在加载宏包后通过 \cs{wiserefsetup} 传入，不作为 \cs{usepackage} 选项。
-% 前后缀或连接词中含有逗号时，请用花括号包住整个值。
-% \fi
-% \ifWiseDocEnglish
+% Configure \WiseDocPkg{wiseref} through \cs{wiserefsetup} after loading the
+% package rather than passing options to \cs{usepackage}. Repeated calls
+% accumulate incrementally: omitted keys keep their current values, later
+% assignments override earlier ones, and changes made inside a \hologo{TeX}
+% group stay local to that group. Brace any value containing a comma:
 % \begin{lstlisting}
 % \wiserefsetup{
 %   lang=en,
@@ -390,6 +609,10 @@
 % }
 % \end{lstlisting}
 % \else
+% 宏包的所有选项均须在加载后通过 \cs{wiserefsetup} 配置，不支持作为 \cs{usepackage}
+% 的可选参数传入。多次调用会累加生效：未提及的键沿用先前配置，
+% 后设的同名键覆盖前者，而置于 \hologo{TeX} 分组内的修改仅在当前分组内有效。值中含有逗号时，
+% 须以花括号括起：
 % \begin{lstlisting}
 % \wiserefsetup{
 %   lang=zh,
@@ -398,217 +621,184 @@
 % }
 % \end{lstlisting}
 % \fi
-% \ifWiseDocEnglish
-% Built-in profiles cover English (\texttt{en}), Chinese (\texttt{zh}),
-% French (\texttt{fr}), German (\texttt{de}), Spanish (\texttt{es}),
-% Portuguese (\texttt{pt}), Italian (\texttt{it}), Dutch (\texttt{nl}),
-% Russian (\texttt{ru}), Greek (\texttt{el}), Japanese (\texttt{ja}),
-% and Arabic (\texttt{ar}). Full language names are also accepted.
-% Changing \texttt{lang} does not erase explicit settings.
-% Profiles supply defaults at each reference call; user settings take precedence.
-% These profiles provide standalone names and singular/plural forms, not
-% automatic grammatical case or Arabic dual inflection. Override affixes for
-% another grammatical context. Fonts, script support, and text direction are
-% supplied by the document.
-% \else
-% 内置语言预设包括英语（\texttt{en}）、中文（\texttt{zh}）、法语（\texttt{fr}）、
-% 德语（\texttt{de}）、西班牙语（\texttt{es}）、葡萄牙语（\texttt{pt}）、
-% 意大利语（\texttt{it}）、荷兰语（\texttt{nl}）、俄语（\texttt{ru}）、
-% 希腊语（\texttt{el}）、日语（\texttt{ja}）和阿拉伯语（\texttt{ar}），也接受完整语言名。
-% 修改 \texttt{lang} 不会清除显式设置。每次引用读取当前预设，用户设置优先。
-% 预设不自动处理语法格或阿拉伯语双数；需要这些形式时，直接设置前后缀。
-% 相应字体和文字方向由文档提供。
-% \fi
-% \WiseDocLive{french}{\WiseDocText{Selecting a built-in language}{选择内置语言}}{\wiserefsetup{lang=fr}}{\wref{picture-a,picture-b,table-a}}
 %
-% \subsection{\WiseDocText{Following the document}{跟随文档语言}}
+% \subsection{\WiseDocText{General options, links, and separators}{通用选项、链接与连接词}}
+% \begin{center}
+% \begin{tabular}{lll}
+% \toprule
+% \WiseDocText{Option}{选项} & \WiseDocText{Default}{默认值} & \WiseDocText{Purpose}{作用} \\
+% \midrule
+% \texttt{lang} & \texttt{auto} & \WiseDocText{Follow the document or select a profile}{跟随文档或指定语言预设} \\
+% \texttt{sort} & \texttt{false} & \WiseDocText{Group types and sort numbers}{按类型归组并排序编号} \\
+% \texttt{compress} & \texttt{false} & \WiseDocText{Compress runs of three or more numbers}{压缩三个及以上连续编号} \\
+% \texttt{links} & \texttt{numbers-and-affixes} & \WiseDocText{Control which text is linked}{控制超链接覆盖范围} \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
 % \ifWiseDocEnglish
-% Auto mode resolves the profile at each reference and respects local language
-% switches. Document names, including \cs{figurename} and \cs{tablename}, are
-% read when needed. Chapters, appendices, and custom types also use available
-% name or autoref-name commands. Names are not frozen when the package loads.
+% The \texttt{links} option chooses among \texttt{none} (no hyperlinks),
+% \texttt{numbers} (formatted numbers only), and the default
+% \texttt{numbers-and-affixes}, which also links the prefix to the group's
+% first target and the suffix to its last while keeping connectors unlinked;
+% without \WiseDocPkg{hyperref}, all three modes emit plain text. Colored text in the panel
+% below is clickable:
 % \else
-% 自动模式在每次引用时选择语言，支持局部语言切换。
-% \cs{figurename}、\cs{tablename} 等文档名称在使用时读取；
-% 章、附录和自定义类型也会使用可用的名称命令或 autoref 名称命令。
-% 名称不会在宏包加载时固定下来。
+% \texttt{links} 选项提供三种模式：\texttt{none} 关闭全部超链接，\texttt{numbers}
+% 仅链接格式化后的编号，而默认值 \texttt{numbers-and-affixes} 会同时将前缀链接到组内首个目标、
+% 后缀链接到末个目标，连接词则始终不带链接；未加载 \WiseDocPkg{hyperref} 时，三种模式均输出普通文本。
+% 下方示例中的蓝色文字均可点击：
 % \fi
+% \WiseDocLinkPanel
 %
 % \ifWiseDocEnglish
-% Unlocalized English defaults do not replace a different language profile.
-% If an inherited name differs from the profile's known singular form, its plural
-% is not guessed: use \texttt{prefix-plural} or \texttt{suffix-plural} if needed.
-% The per-type switch \texttt{use-document-name=true} enables document names
-% in auto mode; \texttt{false} keeps the profile's affixes instead.
-% It defaults to \texttt{true} and does not affect explicit \texttt{lang} selections.
-% Explicit affixes always take precedence, including empty values.
-% English names normally form a prefix; Chinese and Japanese chapter/section
-% names form a suffix. To place a name elsewhere, set \texttt{prefix} and
-% \texttt{suffix} directly, as in the example below.
+% Six separator keys control punctuation between numbers, groups, range
+% endpoints, and inherited prefixes. Just like other explicit settings, custom
+% separators follow \hologo{TeX} grouping and survive \texttt{lang} switches, while an
+% empty value omits the corresponding separator:
 % \else
-% 文档名称仍为英语默认值时，不会覆盖其他语言的预设名称。
-% 继承的名称与预设的单数名称不同时，宏包不会猜测其复数形式，
-% 必要时请设置 \texttt{prefix-plural} 或 \texttt{suffix-plural}。
-% 类型选项 \texttt{use-document-name=true} 表示在自动模式中使用文档名称；
-% 设为 \texttt{false} 时沿用语言预设的前后缀。默认值为 \texttt{true}，
-% 显式选择 \texttt{lang} 时不受此开关影响。
-% 用户指定的前后缀始终优先，留空也算指定。
-% 英语名称通常放在编号前，中文和日语的“章”“节”放在编号后。
-% 需要其他位置时，直接设置 \texttt{prefix}、\texttt{suffix}，例如：
+% 六个连接词键分别控制组内编号、引用组、范围端点与继承前缀处的分隔文本。
+% 与其他显式设置一样，自定义连接词遵循 \hologo{TeX} 分组且不受 \texttt{lang} 切换影响；
+% 将任一键设为空值，即可取消对应的分隔文本：
 % \fi
-% \WiseDocLive{suffix-name}{\WiseDocText{Putting the figure name after the number}{把图名放在编号后}}{\wiserefsetup{figure={prefix={},suffix={~\figurename}}}}{\wref{picture}}
 % \ifWiseDocEnglish
-% This keeps the current \cs{figurename}; the document's language switches or
-% later redefinitions still apply. Set \texttt{suffix-plural} separately if needed.
-% To print just the number, clear both affixes or use \verb|\wref[]{picture}[]|.
-% Turning off document names alone does not remove the profile's names.
+% \begin{center}
+% \begin{tabular}{lll}
+% \toprule
+% Key & Used between & English default \\
+% \midrule
+% \texttt{number-separator} & Numbers in a group & comma and space \\
+% \texttt{number-last-separator} & Last two numbers in a group & \texttt{and} with spaces \\
+% \texttt{group-separator} & Reference groups & comma and space \\
+% \texttt{group-last-separator} & Last two groups & \texttt{and} with spaces \\
+% \texttt{range-separator} & Range endpoints & en dash (\texttt{--}) \\
+% \texttt{name-separator} & Inherited type name and number & \cs{nobreakspace} \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
 % \else
-% 这里直接使用当前的 \cs{figurename}，后续改名或语言切换仍会生效。
-% 需要不同的复数形式时，另设 \texttt{suffix-plural}。
-% 只显示编号时，清空两侧前后缀，或使用 \verb|\wref[]{picture}[]|；
-% 关闭文档名称本身不会清除语言预设的名称。
+% \begin{center}
+% \begin{tabular}{llll}
+% \toprule
+% 键名 & 作用位置 & 英语默认 & 中文默认 \\
+% \midrule
+% \texttt{number-separator} & 组内编号间 & 逗号加空格 & 顿号（、） \\
+% \texttt{number-last-separator} & 组内末两项间 & 空格加 \texttt{and} 加空格 & 顿号（、） \\
+% \texttt{group-separator} & 引用组间 & 逗号加空格 & 逗号（，） \\
+% \texttt{group-last-separator} & 末两组间 & 空格加 \texttt{and} 加空格 & 和 \\
+% \texttt{range-separator} & 范围两端 & 连接号（\texttt{--}） & 至 \\
+% \texttt{name-separator} & 继承的类型名称与编号间 & \cs{nobreakspace} & 空 \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
 % \fi
-%
 % \ifWiseDocEnglish
-% With ctex's default \texttt{scheme=chinese}, auto mode selects Chinese without
-% loading a language manager. This works with ctex classes and the ctex package,
-% including loading ctex after wiseref. Detection uses LaTeX's loaded-file
-% information for the Chinese scheme, not private ctex variables or caption text.
-% \texttt{scheme=plain} alone retains the English fallback. Babel or polyglossia
-% takes precedence, and explicit \texttt{lang} selection takes precedence over both.
-% Changing caption names does not change the detected language.
-% When none of these sources is available, auto mode uses the English fallback.
-% An unregistered
-% language reported by a language manager produces a warning and the fallback.
-% An explicitly selected unregistered profile produces an error.
-% \else
-% 使用 ctex 默认的 \texttt{scheme=chinese} 时，自动模式选择中文。
-% ctex 文档类和 ctex 宏包均可，ctex 也可在 wiseref 之后加载。
-% 宏包通过 LaTeX 的已加载文件列表判断中文 scheme，不读取 ctex 私有变量，也不根据图表名称猜测。
-% 单独使用 \texttt{scheme=plain} 时采用英语默认设置。
-% babel 或 polyglossia 的语言优先于 ctex scheme，显式 \texttt{lang} 又优先于两者。
-% 修改图表名称不会改变检测出的语言。没有这些语言信息时，自动模式采用英语默认设置。
-% 语言管理宏包选用了未注册的语言时，wiseref 给出警告并改用英语；
-% 显式选择未注册语言时则报错。
-% \fi
-%
-% \subsection{\WiseDocText{Adding or updating a language profile}{新增或更新语言预设}}
-% \ifWiseDocEnglish
-% Register profiles with \texttt{langs} and optional aliases with
-% \texttt{lang-aliases}. Profile names and aliases are ASCII identifiers;
-% \texttt{auto} is reserved. Names are case-insensitive and start with an ASCII
-% letter; following characters may be ASCII letters, digits, hyphens, or underscores.
-% Partial profiles inherit unspecified English values.
-% Updating an existing profile preserves its unspecified values.
-% \else
-% 通过 \texttt{langs} 注册语言预设，可用 \texttt{lang-aliases} 添加别名。
-% 语言名和别名不区分大小写，须以 ASCII 字母开头，后续可用 ASCII 字母、数字、连字符或下划线；
-% \texttt{auto} 为保留值。
-% 新预设中未指定的设置采用英语默认值；更新已有预设时，未指定的设置保持不变。
-% \fi
+% Each built-in language defines its own separator defaults (all twelve
+% profiles are shown in Section~\ref{sec:languages}). Here
+% \texttt{name-separator} is the separator placed between an automatically
+% inherited document name macro (such as \cs{figurename} or \cs{tablename}
+% under \texttt{lang=auto}; see Section~\ref{sec:docnames}) and the number,
+% whereas an explicit \texttt{prefix} supplies its own spacing:
 % \begin{lstlisting}
 % \wiserefsetup{
-%   langs={french={
-%     figure={prefix={Figure~},prefix-plural={Figures~}},
-%     table={prefix={Tableau~},prefix-plural={Tableaux~}},
-%     number-last-separator={~et~},group-last-separator={~et~},
-%   }},
-%   lang-aliases={fr=french},
-%   lang=auto,
+%   number-separator={,~}, number-last-separator={~and~},
+%   group-separator={;~}, group-last-separator={;~},
+%   range-separator={--}, name-separator={},
 % }
 % \end{lstlisting}
-% \ifWiseDocEnglish
-% This example updates the built-in French profile, preserving its other fields.
-% With babel or polyglossia, selecting French selects the updated profile.
-% \texttt{lang=fr} selects it explicitly, regardless of the document language.
-% Profile declarations, aliases, and ordinary settings all respect TeX grouping.
-% Aliases may refer to later declarations, but cycles are rejected.
-% Profile declarations accept type formats and connectors, not sorting or link options.
 % \else
-% 上例修改内置法语预设，保留其他字段。babel 或 polyglossia 选择法语后会使用修改后的预设；
-% \texttt{lang=fr} 则显式选择法语，不受文档当前语言影响。
-% 预设声明、别名和普通设置均遵循 TeX 分组。别名可以指向随后声明的语言，但不允许循环。
-% 预设声明只接受类型格式和连接词，不接受排序或链接选项。
+% 各内置语言均配有各自的默认连接词（全部十二种预设见第\ref{sec:languages}节）。
+% 其中的 \texttt{name-separator} 专指在 \texttt{lang=auto} 下自动继承文档名称宏
+% （如 \cs{figurename}、\cs{tablename}，详见第\ref{sec:docnames}节）时插在类型名称与编号之间的分隔符；
+% 如果您显式配置了 \texttt{prefix}，间距直接由 \texttt{prefix} 自身决定：
+% \begin{lstlisting}
+% \wiserefsetup{
+%   number-separator={、}, number-last-separator={和},
+%   group-separator={；}, group-last-separator={；},
+%   range-separator={至}, name-separator={},
+% }
+% \end{lstlisting}
 % \fi
 %
+% \subsection{\WiseDocText{Type-specific formatting}{类型格式}}
 % \ifWiseDocEnglish
-% The precedence is: per-call affixes, explicit setup values, inherited document
-% names in auto mode, the selected profile, then the English fallback.
-% Explicit language selection uses profile names rather than document-name inheritance.
-% A class may provide an expandable language selector, such as
-% \texttt{lang=\{\textbackslash DocumentLang\}}, without replacing user formats.
+% Type identifiers are case-sensitive names matching the target's recorded type
+% (normally its \hologo{LaTeX} counter name). Beyond the built-in types below, you can
+% configure any recorded identifier that does not clash with a general option
+% like \texttt{lang} or \texttt{links}:
 % \else
-% 格式优先级由高到低为：本次调用的前后缀、显式设置、自动模式继承的文档名称、
-% 所选语言预设、英语默认值。显式选择语言时使用预设名称，不继承文档名称。
-% 文档类可以提供可展开的语言选择器，例如 \texttt{lang=\{\textbackslash DocumentLang\}}，
-% 同时保留用户的格式设置。
-% \fi
-%
-% \subsection{\WiseDocText{Type-specific settings}{类型设置}}
-% \ifWiseDocEnglish
-% Type names identify the numbered object. The following types have built-in
-% default names and formats; further types can be configured as described below.
-% \else
-% 类型名表示被引用对象的种类。下列类型已有默认名称和格式，其他类型也可自行配置。
+% 类型标识区分大小写，通常与底层 \hologo{LaTeX} 计数器同名。除下表列出的内置类型外，
+% 只要名称不与 \texttt{lang}、\texttt{links} 等通用选项冲突，任何已记录的类型都能直接配置：
 % \fi
 % \begin{center}
 % \begin{tabular}{ll}
 % \toprule
-% \WiseDocText{Objects}{对象} & \WiseDocText{Built-in type identifiers}{内置类型标识} \\
+% \WiseDocText{Category}{类别} & \WiseDocText{Built-in type identifiers}{内置类型标识} \\
 % \midrule
 % \WiseDocText{Figures}{图与子图} & \texttt{figure, subfigure} \\
 % \WiseDocText{Tables}{表与子表} & \texttt{table, subtable} \\
 % \WiseDocText{Equations}{公式} & \texttt{equation} \\
 % \WiseDocText{Headings}{章与节} & \texttt{chapter, section, subsection, subsubsection} \\
 % \WiseDocText{Appendices}{附录} & \texttt{appendix} \\
-% \WiseDocText{Statements}{定理类} & \texttt{theorem, lemma, definition, proposition, corollary} \\
+% \WiseDocText{Theorems}{定理类} & \texttt{theorem, lemma, definition, proposition, corollary} \\
 % \WiseDocText{List items}{列表条目} & \texttt{enumi, enumii} \\
-% \WiseDocText{Footnotes}{脚注} & \texttt{footnote} \\
+% \WiseDocText{Notes and lines}{注与代码行} & \texttt{footnote, endnote, FancyVerbLine, AlgoLine} \\
 % \bottomrule
 % \end{tabular}
 % \end{center}
-% \WiseDocText{Each type accepts the following settings:}{每种类型接受以下设置：}
-% \begin{description}
-% \item[\texttt{prefix}, \texttt{suffix}] \WiseDocText{Text before and after a reference group.}{引用组前后的文字。}
-% \item[\texttt{prefix-plural}, \texttt{suffix-plural}] \ifWiseDocEnglish Affixes for groups with
-% multiple targets. If absent, the singular value is used. Setting a singular
-% affix also sets its plural to the same value; set a different plural afterwards if needed.
-% \else 多个对象合组时使用的前后缀。未指定时使用单数值。
-% 设置单数前后缀会同时把对应复数值设为相同文字；需要不同复数形式时，在其后指定。
-% \fi
-% \item[\texttt{number-format}] \ifWiseDocEnglish The display format of each number. The placeholder
-% \texttt{\#1} is the raw number stored by the label.
-% It is not a label key: formatting does not change counters or numbering rules.
-% For raw number \texttt{2-3}, \verb|number-format={#1}| gives \texttt{2-3},
-% while \verb|number-format={\textup{(#1)}}| gives \texttt{(2-3)}.
-% Recorded bare tags, such as amsmath's \verb|\tag*|, bypass this number format;
-% their prefix and suffix settings still apply.
-% \else 各编号的显示格式。占位符 \texttt{\#1} 表示标签保存的原始编号，不是标签名。
-% 设置格式不会改变计数器或编号规则。
-% 原始编号为 \texttt{2-3} 时，\verb|number-format={#1}| 显示 \texttt{2-3}，
-% \verb|number-format={\textup{(#1)}}| 显示 \texttt{(2-3)}。
-% 记录为 \texttt{bare} 的标记（如 amsmath 的 \verb|\tag*|）不套用此编号格式，
-% 但前后缀设置仍生效。
-% \fi
-% \item[\texttt{use-document-name}] \ifWiseDocEnglish
-% \texttt{true} (default) or \texttt{false}. Controls use of the document's
-% type name in \texttt{lang=auto}. The profile's affixes remain when disabled,
-% and explicit \texttt{prefix}/\texttt{suffix} settings take precedence.
-% \else
-% 接受 \texttt{true}（默认）或 \texttt{false}，控制 \texttt{lang=auto}
-% 是否使用文档提供的类型名称。关闭时保留语言预设的前后缀；
-% 显式设置的 \texttt{prefix}、\texttt{suffix} 始终优先。
-% \fi
-% \end{description}
 % \ifWiseDocEnglish
-% When placing a number-format setting inside another macro definition, write
-% \texttt{\#\#1} there so the stored format receives \texttt{\#1}, following
-% ordinary TeX parameter escaping.
+% Built-in English and Chinese names cover \texttt{endnote},
+% \texttt{FancyVerbLine}, and \texttt{AlgoLine}, while other built-in profiles
+% inherit those English defaults unless customized. Within
+% \texttt{\meta{type}=\{...\}}, up to four sub-keys are available:
 % \else
-% 若把 \texttt{number-format} 设置放在另一条宏定义中，须写 \texttt{\#\#1}，
-% 使保存的格式得到 \texttt{\#1}；这是通常的 TeX 参数转义规则。
+% \texttt{endnote}、\texttt{FancyVerbLine} 与 \texttt{AlgoLine} 内置了中英文默认名称，
+% 其余内置语言预设默认沿用英文名称，需要时您可自行覆盖。在 \texttt{\meta{类型}=\{...\}}
+% 中可以配置以下四个子键：
 % \fi
-% \WiseDocLive{format}{\WiseDocText{Changing only the displayed number}{只改变编号显示格式}}{\wiserefsetup{equation={number-format={\textup{[#1]}}}}}{\wref{equation}}
+% \begin{description}
+% \item[\texttt{prefix}, \texttt{suffix}]
+%   \WiseDocText{Text placed before and after a reference group.}{置于引用组前后的文本。}
+% \item[\texttt{prefix-plural}, \texttt{suffix-plural}]
+%   \ifWiseDocEnglish
+%   Affixes selected for multi-label groups or when \texttt{<p>} is active.
+%   Because assigning \texttt{prefix} or \texttt{suffix} simultaneously updates
+%   its plural partner so a customized singular term never inherits a stale
+%   plural, place any distinct plural key after the singular key.
+%   \else
+%   多标签组或启用 \texttt{<p>} 标志时选用的前后缀。设置单数 \texttt{prefix} 或
+%   \texttt{suffix} 时，宏包会同步将对应的复数键更新为同一文本，以免改名后残留旧的复数词形，
+%   因此单复数不同时须将复数键置于单数键之后。
+%   \fi
+% \item[\texttt{number-format}]
+%   \ifWiseDocEnglish
+%   Display template for each individual number, where \texttt{\#1}%
+%   \footnote{Inside another macro definition, double the placeholder to
+%   \texttt{\#\#1} following standard \hologo{TeX} parameter rules.} represents the raw
+%   reference value recorded by \cs{label} (so \verb|{\textup{(#1)}}| formats
+%   \texttt{2-3} as \texttt{(2-3)}). Bare tags such as \WiseDocPkg{amsmath}'s \verb|\tag*|
+%   skip \texttt{number-format} while keeping \texttt{prefix} and
+%   \texttt{suffix}.
+%   \else
+%   单个编号的显示模板，其中 \texttt{\#1}%
+%   \footnote{在自定义宏定义内部配置该键时，请按标准 \hologo{TeX} 参数规则转义为 \texttt{\#\#1}。}
+%   代表 \cs{label} 记录的原始编号；例如将模板设为 \verb|{\textup{(#1)}}| 时，
+%   \texttt{2-3} 会显示为 \texttt{(2-3)}。以 \texttt{bare} 模式记录的标记（如 \WiseDocPkg{amsmath} 的
+%   \verb|\tag*|）会跳过编号格式，而前后缀照常生效。
+%   \fi
+% \item[\texttt{use-document-name}]
+%   \ifWiseDocEnglish
+%   Accepts \texttt{true} (default) or \texttt{false}, deciding whether
+%   \texttt{lang=auto} inherits the document's name macro for this type.
+%   Setting \texttt{false} falls back to the language profile's affixes rather
+%   than hiding names, while explicit \texttt{prefix} and \texttt{suffix} values
+%   always take precedence.
+%   \else
+%   取 \texttt{true}（默认）或 \texttt{false}，控制 \texttt{lang=auto} 是否为该类型继承文档名称。
+%   设为 \texttt{false} 时会退回语言预设中的前后缀而非隐藏名称，而显式设置的 \texttt{prefix}
+%   与 \texttt{suffix} 始终具有更高优先级。
+%   \fi
+% \end{description}
+% \WiseDocLive{format}{\WiseDocText{Changing only the displayed number}{仅修改编号显示格式}}{\wiserefsetup{equation={number-format={\textup{[#1]}}}}}{\wref{equation}}
 % \ifWiseDocEnglish
 % \begin{lstlisting}
 % \wiserefsetup{
@@ -624,53 +814,239 @@
 % }
 % \end{lstlisting}
 % \fi
+%
+% \subsection[\WiseDocText{Sorting and range compression}{排序与范围压缩}]{\WiseDocText{Sorting and range compression}{排序与范围压缩}\WiseDocSince{sort-compress}{v1.2026a}{2026-10-10}{v1.2026b}{2026-12-09}}
 % \ifWiseDocEnglish
-% Type names usually follow LaTeX counter names, such as \texttt{figure} and
-% \texttt{chapter}; they are identifiers, not the printed names or label prefixes.
-% Match the recorded identifier exactly; type names are case-sensitive.
-% Appendix and theorem adapters can record a more specific type than the backing
-% counter. Formats are open to additional recorded types, provided their names
-% do not conflict with general options such as \texttt{lang} and \texttt{links}.
-% Registering a format does not reclassify existing labels.
+% Enabling \texttt{sort=true} gathers labels of identical type in order of
+% first appearance and sorts numeric labels in ascending order, while
+% \texttt{compress=true} collapses runs of three or more consecutive numbers
+% into a range whose endpoints link individually to their targets. Two
+% consecutive labels are never compressed, and enabling compression without
+% sorting leaves reversed input in its original order.
 % \else
-% 类型名通常沿用 LaTeX 计数器名，例如 \texttt{figure}、\texttt{chapter}，
-% 它们是内部标识，不是输出文字或标签名前缀；类型名区分大小写，应与记录的标识一致。
-% 附录、定理等适配可记录比底层计数器更具体的类型。
-% 也可配置其他已记录的类型，但名称应避开 \texttt{lang}、\texttt{links} 等通用选项。
-% 仅注册显示格式不会改变已有标签的类型。
+% 开启 \texttt{sort=true} 后，宏包会将同类型标签按首次出现顺序归组并按数值升序排列；
+% 同时开启 \texttt{compress=true} 时，三个及以上连续的数字编号会压缩为范围，且范围两端分别链接到各自目标。
+% 仅有两个连续编号时不会压缩；若只开启压缩而不开启排序，倒序输入也不会重新排列。
+% \fi
+% \WiseDocLive{range}{\WiseDocText{Sorting and compressing a range}{排序与范围压缩}}{\wiserefsetup{sort=true,compress=true}}{\wref{picture-c,picture-a,picture-b}}
+% \ifWiseDocEnglish
+% To prevent false ranges across hidden counter resets or independent counters
+% sharing a type, \WiseDocPkg{wiseref} partitions numeric labels into
+% \emph{numbering domains} keyed by counter context, printed prefix, and source
+% document. Within each type, domains preserve their order of first appearance
+% and sorting runs strictly inside each domain, while range compression
+% additionally requires both the printed numbers and recorded counter values to
+% advance by one at every step. Any \cs{setcounter}, non-increasing
+% \cs{addtocounter}, or standard recursive counter reset opens a new counter
+% context\footnote{Public counter hooks observe standard \hologo{LaTeX} counter
+% commands, whereas direct assignments to raw \hologo{TeX} count registers bypass
+% tracking.}, and labels built under different \cs{includeonly} selections
+% likewise stay in separate domains until the document is rebuilt together.
+% Consequently, custom equation tags, alphabetic sublabels, differing printed
+% prefixes (such as \texttt{1.2} and \texttt{2.3}), cross-PDF labels, and
+% \texttt{FancyVerbLine}/\texttt{AlgoLine}/\texttt{endnote} entries never
+% compress into numeric ranges, and repeated labels are kept without
+% deduplication.
+%
+% Standalone negative integers sort by signed value, whereas printed numbers
+% beyond \hologo{TeX}'s 32-bit integer limit keep their relative input order without
+% compression. Older auxiliary files\footnote{Files lacking context records
+% parse cleanly for ordinary references while skipping numeric sorting and
+% range compression until the source is recompiled; records that include a
+% context but lack a counter value sort normally without compressing.} also
+% work directly during upgrades.
+% \else
+% 为了避免隐藏重置或共享同一类型的独立计数器被误合并为连续范围，\WiseDocPkg{wiseref}
+% 会结合计数器上下文、显示编号前缀与来源文档，将数字标签划入各自的“编号域”。
+% 同类型内各编号域保持首次出现的顺序，排序严格限于域内进行，而范围压缩进一步要求显示编号与底层计数器值同时逐一递增。
+% 每当执行 \cs{setcounter}、非递增的 \cs{addtocounter} 或触发标准递归重置时，
+% 宏包都会开启新的上下文%
+% \footnote{公共计数器钩子可跟踪标准 \hologo{LaTeX} 计数器命令，而直接向底层 \hologo{TeX} 计数寄存器赋值的操作不受跟踪。}；
+% 在不同 \cs{includeonly} 组合下编译得到的标签也分属不同编号域，须完整重新编译后才会合并。
+% 因此，自定义公式标记、字母子编号、显示前缀不同的编号（如 \texttt{1.2} 与 \texttt{2.3}）、跨 PDF 标签以及
+% \texttt{FancyVerbLine}、\texttt{AlgoLine}、\texttt{endnote} 均不会压缩为数字范围，重复传入的标签也会原样保留。
+%
+% 独立负数按带符号数值排序，而超出 \hologo{TeX} 32 位整数上限的编号会保持相对输入顺序且不压缩。
+% 升级宏包后，旧版辅助文件%
+% \footnote{缺少上下文记录的旧版 \texttt{.aux} 文件可以直接用于普通引用，但在源文档重新编译前不参与数值排序与范围压缩；若记录包含上下文但缺少计数器值，则正常排序而不压缩。}
+% 同样可以直接读取。
 % \fi
 %
-% \subsubsection{\WiseDocText{Counters supplied by other packages}{第三方宏包的计数器}}
+% \section{\WiseDocText{Languages and document names}{语言与文档名称}}\label{sec:languages}
+% \subsection[\WiseDocText{Built-in profiles and automatic detection}{内置预设与自动检测}]{\WiseDocText{Built-in profiles and automatic detection}{内置预设与自动检测}\WiseDocSince{languages}{v1.2026a}{2026-10-10}{v1.2026b}{2026-12-09}}
 % \ifWiseDocEnglish
-% Packages using the standard reference mechanism usually work directly:
-% \cs{refstepcounter} establishes a target number, then \cs{label} records it.
-% Reading the type does not imply a built-in translated name. In auto mode,
-% available document names can be inherited; otherwise configure the type's affixes.
-% Common identifiers include:
+% Twelve language profiles are built in (with \texttt{zh}/\texttt{chinese}
+% supplying Simplified Chinese terms; Traditional Chinese documents can define
+% a custom profile through \texttt{langs} or override differing terms in
+% \cs{wiserefsetup}), each accepting its two-letter code, full English name,
+% and common \WiseDocPkg{babel} regional aliases (such as \texttt{american},
+% \texttt{british}, \texttt{ngerman}, \texttt{brazil}, and \texttt{zh-cn}).
+% Switching \texttt{lang} changes only the fallback profile consulted at
+% reference time and never overwrites explicit user settings. The table below
+% runs \cs{wref*} live across all twelve built-in profiles:
 % \else
-% 使用标准引用机制的宏包通常可直接配合：\cs{refstepcounter} 建立引用目标，
-% 再由 \cs{label} 记录编号和类型。读到类型后，自动模式会尝试使用文档提供的名称。
-% 没有可用名称或内置预设时，需自行设置该类型的前后缀。
-% 常见标识如下：
+% 宏包内置了十二种语言预设（其中 \texttt{zh}/\texttt{chinese} 采用简体中文词形；
+% 若文档使用繁体中文，可通过 \texttt{langs} 定义繁体预设，或在 \texttt{lang=auto}
+% 下结合文档名称宏与 \cs{wiserefsetup} 覆盖差异词条），均可接受两位语言代码、
+% 完整英文名及常见 \WiseDocPkg{babel} 区域别名（如 \texttt{american}、\texttt{ngerman}、
+% \texttt{brazil} 与 \texttt{zh-cn}）。切换 \texttt{lang} 仅改变引用时读取的底层预设，
+% 绝不会覆盖您显式配置的格式。下表通过 \cs{wref*} 实时展示全部十二种内置预设的输出效果：
 % \fi
 % \begin{center}
-% \begin{tabular}{ll}
+% \small
+% \begin{tabular}{@{}l@{\hspace{0.55em}}l@{\hspace{0.55em}}l@{\hspace{0.55em}}l@{}}
 % \toprule
-% \WiseDocText{Provider or object}{宏包或对象} & \WiseDocText{Type identifier}{类型标识} \\
+% \texttt{lang} & \WiseDocText{Mixed list}{混合列表} & \WiseDocText{Range}{范围} & \WiseDocText{Chapter / Equation}{章与公式} \\
 % \midrule
-% listings & \texttt{lstlisting} \\
-% \WiseDocText{minted listing float}{minted 代码浮动体} & \texttt{listing} \\
-% algorithm & \texttt{algorithm} \\
-% algorithm2e & \texttt{algocf} \\
-% \WiseDocText{tcolorbox theorem}{tcolorbox 定理框} & \texttt{tcb@cnt@}\WiseDocText{\meta{environment}}{\meta{环境名}} \\
+% \WiseDocLangRow{en}{english}{}{} \\
+% \WiseDocLangRow{zh}{chinese}{\WiseDocZh}{} \\
+% \WiseDocLangRow{fr}{french}{}{} \\
+% \WiseDocLangRow{de}{german}{}{} \\
+% \WiseDocLangRow{es}{spanish}{}{} \\
+% \WiseDocLangRow{pt}{portuguese}{}{} \\
+% \WiseDocLangRow{it}{italian}{}{} \\
+% \WiseDocLangRow{nl}{dutch}{}{} \\
+% \WiseDocLangRow{ru}{russian}{\WiseDocCmu}{} \\
+% \WiseDocLangRow{el}{greek}{\WiseDocCmu}{} \\
+% \WiseDocLangRow{ja}{japanese}{\WiseDocJa}{} \\
+% \WiseDocLangRow{ar}{arabic}{\textdir TRT\WiseDocAr}{} \\
 % \bottomrule
 % \end{tabular}
 % \end{center}
+% \WiseDocLive{french}{\WiseDocText{Selecting a built-in language}{选择内置语言}}{\wiserefsetup{lang=fr}}{\wref{picture-a,picture-b,table-a}}
 % \ifWiseDocEnglish
-% These names depend on the provider's counter declarations. For custom environments
-% or nonstandard label mechanisms, use \cs{wisereftype} or a suitable adapter;
-% simply creating a counter or stepping it with \cs{stepcounter} is insufficient.
-% A custom counter can be referenced as follows:
+% Under the default \texttt{lang=auto}, \WiseDocPkg{wiseref} resolves the profile
+% at every reference call in this order:
+% \begin{enumerate}
+% \item Active \WiseDocPkg{babel} or \WiseDocPkg{polyglossia} language, including local switches. When an
+%   imported locale uses a custom name without a matching profile or alias,
+%   \WiseDocPkg{wiseref} checks its BCP-47 language code before falling back.
+% \item A loaded \WiseDocPkg{ctex} Chinese scheme (\texttt{scheme=chinese}), whether from a
+%   \WiseDocPkg{ctex} document class or the \WiseDocPkg{ctex} package loaded before or after
+%   \WiseDocPkg{wiseref}; \texttt{scheme=plain} alone keeps the English fallback.
+% \item English fallback when neither source is present.
+% \end{enumerate}
+% When a language manager reports an unregistered language, \WiseDocPkg{wiseref}
+% warns once and falls back to English; requesting an unregistered profile
+% explicitly via \texttt{lang=\meta{name}} raises an error.
+% \else
+% 在默认的 \texttt{lang=auto} 模式下，宏包在每次引用时按以下优先级选择语言预设：
+% \begin{enumerate}
+% \item 当前生效的 \WiseDocPkg{babel} 或 \WiseDocPkg{polyglossia} 语言（支持局部切换）。如果导入的区域设置使用了自定义名称
+%   且没有匹配的预设或别名，宏包会尝试读取其 BCP-47 语言码来匹配内置预设。
+% \item 已加载的 \WiseDocPkg{ctex} 中文模式（\texttt{scheme=chinese}），无论经由 \WiseDocPkg{ctex} 文档类还是
+%   \verb|\usepackage{ctex}| 加载，也不限与 \WiseDocPkg{wiseref} 的加载次序；只使用
+%   \texttt{scheme=plain} 时维持英语回退。
+% \item 上述语言信息都不存在时，回退到英语预设。
+% \end{enumerate}
+% 语言管理宏包给出未注册语言时，宏包只警告一次并回退到英语预设；而通过
+% \texttt{lang=\meta{名称}} 显式指定未注册预设则会直接报错。
+% \fi
+%
+% \subsection{\WiseDocText{Inheriting document names}{继承文档名称}}\label{sec:docnames}
+% \ifWiseDocEnglish
+% Under \texttt{lang=auto}, \WiseDocPkg{wiseref} reads live document name macros at
+% every reference call, checking \cs{figurename}, \cs{tablename},
+% \texttt{\textbackslash\meta{type}name}, and
+% \texttt{\textbackslash\meta{type}autorefname} so mid-document redefinitions
+% and local language switches take effect immediately. Unlocalized English
+% defaults in non-English documents and empty placeholders (as in \WiseDocPkg{amsart}) are
+% ignored, while macros that take arguments or contain undefined commands are
+% skipped with a warning.
+%
+% Affix precedence runs from highest to lowest: per-call \oarg{prefix} and
+% \oarg{suffix} overrides, explicit \cs{wiserefsetup} values (including empty
+% ones), inherited document names under \texttt{lang=auto} when
+% \texttt{use-document-name=true}, the selected language profile, and finally
+% the English fallback. Explicit \texttt{lang=\meta{name}} selections bypass
+% document-name inheritance and read directly from the profile; setting
+% \texttt{use-document-name=false} likewise falls back to the profile rather
+% than hiding names.
+%
+% When a document redefines a caption term outside the profile's known singular
+% form, \WiseDocPkg{wiseref} uses that term for both singular and plural unless
+% \texttt{prefix-plural} or \texttt{suffix-plural} is set explicitly. Inherited
+% names occupy the prefix in most profiles and the suffix for chapters and
+% sections in Chinese and Japanese; to move a live document name to the other
+% side, assign the macro directly to \texttt{prefix} or \texttt{suffix}:
+% \else
+% 在 \texttt{lang=auto} 下，宏包会在每次引用时实时读取文档名称宏（如 \cs{figurename}、
+% \cs{tablename} 以及对应的 \texttt{\textbackslash\meta{类型}name} 或
+% \texttt{\textbackslash\meta{类型}autorefname}），因此正文中途改名与局部语言切换都会即时生效。
+% 非英语文档中未本地化的英语默认值以及某些文档类（如 \WiseDocPkg{amsart}）留空的占位名称都会被忽略，
+% 需要参数或含未定义命令的名称宏则会跳过并给出警告。
+%
+% 前后缀优先级从高到低依次为：当次调用的方括号前后缀、
+% \cs{wiserefsetup} 显式配置（含空值）、\texttt{lang=auto} 且
+% \texttt{use-document-name=true} 时继承的文档名称、当前语言预设、英语回退。
+% 显式指定 \texttt{lang=\meta{名称}} 会跳过文档名称继承而直接采用预设；关闭
+% \texttt{use-document-name} 同样只是退回语言预设，不会隐藏名称。
+%
+% 如果文档将标题名称改成了预设单数词之外的形式，宏包不会自行推测复数词形，
+% 需要不同复数形式时请另设 \texttt{prefix-plural} 或 \texttt{suffix-plural}。
+% 继承名称在多数语言预设中位于前缀，在中文和日语预设的章、节类型中则位于后缀；
+% 需要调整动态文档名称的位置时，可直接将名称命令赋给 \texttt{prefix} 或 \texttt{suffix}：
+% \fi
+% \WiseDocLive{suffix-name}{\WiseDocText{Placing the figure name after the number}{将图名置于编号之后}}{\wiserefsetup{figure={prefix={},suffix={~\figurename}}}}{\wref{picture}}
+% \ifWiseDocEnglish
+% Storing \cs{figurename} itself keeps the binding dynamic across later
+% redefinitions and language switches. Whenever you need bare numbers with no
+% type name, clear both affixes globally or pass \verb|\wref[]{picture}[]| on
+% that call.
+% \else
+% 这里保存的是 \cs{figurename} 命令本身，因此后续重定义或语言切换都会即时生效。
+% 若您只需要输出纯编号而不带类型名称，请将两侧前后缀设为空值，或在单次调用中传入
+% \verb|\wref[]{picture}[]|。
+% \fi
+%
+% \subsection{\WiseDocText{Custom profiles and aliases}{自定义语言预设与别名}}
+% \ifWiseDocEnglish
+% Define or update language profiles with \texttt{langs}, and map alternative
+% names with \texttt{lang-aliases}. Identifiers are case-insensitive ASCII
+% strings starting with a letter and continuing with letters, digits, hyphens,
+% or underscores, with \texttt{auto} reserved. Updating an existing profile
+% preserves untouched fields, while a newly defined partial profile inherits
+% missing fields from English:
+% \else
+% 通过 \texttt{langs} 新增或修订语言预设，通过 \texttt{lang-aliases} 建立语言别名。
+% 标识名为不区分大小写的 ASCII 字符串，以字母开头，后续可包含字母、数字、连字符或下划线，
+% \texttt{auto} 为保留标识。修订已有预设时会保留未提及的字段，新建不完整预设时缺失字段从英语预设继承：
+% \fi
+% \begin{lstlisting}
+% \wiserefsetup{
+%   langs={french={
+%     figure={prefix={Figure~},prefix-plural={Figures~}},
+%     table={prefix={Tableau~},prefix-plural={Tableaux~}},
+%     number-last-separator={~et~},group-last-separator={~et~},
+%   }},
+%   lang-aliases={fr=french},
+%   lang=auto,
+% }
+% \end{lstlisting}
+% \ifWiseDocEnglish
+% Profile blocks accept only type settings and separator keys, excluding
+% \texttt{sort}, \texttt{compress}, and \texttt{links}. Both declarations and
+% aliases follow \hologo{TeX} grouping; aliases may point to profiles registered later,
+% while cyclic alias chains are rejected. Document classes can also pass an
+% expandable language selector such as
+% \texttt{lang=\{\textbackslash DocumentLang\}} without disturbing explicit user
+% formats.
+% \else
+% 预设块内只接受类型设置和连接词键，不接受 \texttt{sort}、\texttt{compress} 或
+% \texttt{links} 等通用选项。预设与别名定义都遵循 \hologo{TeX} 分组；别名允许提前指向稍后注册的语言，
+% 但循环别名会被拒绝。文档类也可以向 \texttt{lang} 传入可展开的语言选择器
+% （如 \texttt{lang=\{\textbackslash DocumentLang\}}），在不覆盖用户自定义格式的前提下动态切换预设。
+% \fi
+%
+% \section{\WiseDocText{Counters, environments, and compatibility}{计数器、环境与兼容性}}
+% \subsection{\WiseDocText{Custom counters and third-party packages}{自定义计数器与第三方宏包}}
+% \ifWiseDocEnglish
+% Any counter stepped with \cs{refstepcounter} and marked with \cs{label} works
+% with \WiseDocPkg{wiseref} directly, whereas creating a counter or stepping it
+% with \cs{stepcounter} alone does not establish a reference target. Under
+% \texttt{lang=auto}, \WiseDocPkg{wiseref} inherits a matching document name macro
+% whenever one exists; otherwise, configure affixes under the counter's
+% identifier:
 % \begin{lstlisting}
 % \newcounter{experiment}
 % \wiserefsetup{experiment={prefix={Experiment~},suffix={}}}
@@ -678,9 +1054,9 @@
 % See \wref{exp:first}.
 % \end{lstlisting}
 % \else
-% 类型名取决于相应宏包的计数器声明。特殊环境或非标准标签机制可使用
-% \cs{wisereftype} 或另写适配；只创建计数器，或仅用 \cs{stepcounter} 增加数值，不能建立引用目标。
-% 自定义计数器可以这样使用：
+% 只要计数器经由 \cs{refstepcounter} 递增并通过 \cs{label} 标记，即可直接配合
+% \WiseDocPkg{wiseref} 使用；仅定义计数器或通过 \cs{stepcounter} 递增并不会建立引用目标。
+% 在 \texttt{lang=auto} 下，若文档存在对应的名称宏便会自动继承，否则按计数器标识配置前后缀即可：
 % \begin{lstlisting}
 % \newcounter{experiment}
 % \wiserefsetup{experiment={prefix={实验},suffix={}}}
@@ -689,277 +1065,349 @@
 % \end{lstlisting}
 % \fi
 % \ifWiseDocEnglish
-% To check the recorded type, inspect the auxiliary file after compilation.
-% The middle field in this record is the configuration identifier:
+% \WiseDocLive{counter}{Custom counter}{\wiserefsetup{experiment={prefix={Experiment~},suffix={}}}}{\wref{exp:first}}
 % \else
-% 不确定类型名时，可在编译后查看辅助文件。下方记录的中间字段就是配置标识：
+% \WiseDocLive{counter}{自定义计数器}{\wiserefsetup{experiment={prefix={实验},suffix={}}}}{\wref{exp:first}}
+% \fi
+% \ifWiseDocEnglish
+% The table below lists common third-party counter identifiers. Types marked
+% with $\dagger$ include built-in English and Chinese names, create dedicated
+% hyperlink targets for each numbered line or endnote body, and are excluded
+% from numeric range compression; the others need explicit affixes unless the
+% document defines a name macro for them.
+% \else
+% 下表列出常见第三方宏包的类型标识。标注 $\dagger$ 的三项内置了中英文默认名称，
+% 会为各编号代码行、算法行或尾注正文建立独立超链接目标，且不参与数字范围压缩；
+% 其余各项在文档未提供对应名称宏时，需要显式配置前后缀。
+% \fi
+% \begin{center}
+% \begin{tabular}{ll}
+% \toprule
+% \WiseDocText{Package or object}{宏包或对象} & \WiseDocText{Type identifier}{类型标识} \\
+% \midrule
+% \WiseDocPkg{listings} & \texttt{lstlisting} \\
+% \WiseDocText{\WiseDocPkg{minted} listing float}{\WiseDocPkg{minted} 代码浮动体} & \texttt{listing} \\
+% \WiseDocPkg{algorithm} & \texttt{algorithm} \\
+% \WiseDocPkg{algorithm2e} \WiseDocText{(float / line)}{(浮动体 / 行号)} & \texttt{algocf}, \texttt{AlgoLine}$^\dagger$ \\
+% \WiseDocPkg{fancyvrb} \WiseDocText{(numbered line)}{(代码行号)} & \texttt{FancyVerbLine}$^\dagger$ \\
+% \WiseDocPkg{endnotes} & \texttt{endnote}$^\dagger$ \\
+% \WiseDocText{\WiseDocPkg{tcolorbox} theorem}{\WiseDocPkg{tcolorbox} 定理框} & \texttt{tcb@cnt@}\WiseDocText{\meta{environment}}{\meta{环境名}} \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+% \ifWiseDocEnglish
+% To confirm the identifier recorded for any environment, compile once and
+% inspect the \texttt{.aux} file: the second argument of \cs{wiserefRecord}
+% holds the type identifier, while the third distinguishes ordinary numbers
+% (\texttt{normal}), parenthesized tags (\texttt{tag}), and bare tags
+% (\texttt{bare}):
+% \else
+% 需要确认某个环境实际记录的类型标识时，可先编译一次并查阅 \texttt{.aux} 文件中的 \cs{wiserefRecord}
+% 记录：第二个参数即用于配置的类型名，第三个参数区分普通编号（\texttt{normal}）、带括号标记（\texttt{tag}）和无括号标记（\texttt{bare}）：
 % \fi
 % \begin{lstlisting}
 % \wiserefRecord{exp:first}{experiment}{normal}
 % \end{lstlisting}
 % \ifWiseDocEnglish
-% This is generated auxiliary data, not a format-setting command. The last field
-% distinguishes ordinary numbers (\texttt{normal}), tags (\texttt{tag}), and
-% unparenthesized tags (\texttt{bare}). Use \cs{wiserefsetup} and \cs{wisereftype}
-% for user configuration.
+% The package also writes \cs{wiserefContext} for counter domains and
+% \cs{wiserefMathLabel} for math displays. Do not edit these generated entries
+% manually; declaring a format in \cs{wiserefsetup} never changes the recorded
+% type of existing labels.
 % \else
-% 这条命令由宏包写入辅助文件，无须手动填写。最后一个字段区分普通编号（\texttt{normal}）、
-% 自定义标记（\texttt{tag}）和不加括号的标记（\texttt{bare}）。用户配置使用
-% \cs{wiserefsetup} 和 \cs{wisereftype}。
-% \fi
-% \ifWiseDocEnglish
-% \WiseDocLive{counter}{Custom counter}{\wiserefsetup{experiment={prefix={Experiment~},suffix={}}}}{\wref{exp:first}}
-% \else
-% \WiseDocLive{counter}{自定义计数器}{\wiserefsetup{experiment={prefix={实验},suffix={}}}}{\wref{exp:first}}
+% 除 \cs{wiserefRecord} 外，宏包还会写入记录计数器域的 \cs{wiserefContext}
+% 和用于数学显示环境的 \cs{wiserefMathLabel}。这些都是自动生成的内部辅助记录，
+% 请勿手动修改；在 \cs{wiserefsetup} 中声明格式也不会改变已有标签的类型归属。
 % \fi
 %
-% \subsection{\WiseDocText{General options}{通用选项}}
-% \begin{center}
-% \begin{tabular}{lll}
-% \toprule
-% \WiseDocText{Option}{选项} & \WiseDocText{Default}{默认值} & \WiseDocText{Purpose}{用途} \\
-% \midrule
-% \texttt{lang} & \texttt{auto} & \WiseDocText{Document language or an explicit profile}{文档语言或显式语言预设} \\
-% \texttt{sort} & \texttt{false} & \WiseDocText{Group types and sort numbers}{按类型分组并排序编号} \\
-% \texttt{compress} & \texttt{false} & \WiseDocText{Compress consecutive numeric labels}{压缩连续数字编号} \\
-% \texttt{links} & \shortstack[l]{\texttt{numbers-and-}\\\texttt{affixes}} & \WiseDocText{Choose which text is linked}{选择哪些文字带链接} \\
-% \bottomrule
-% \end{tabular}
-% \end{center}
+% \subsection{\WiseDocText{Manual type overrides}{手动指定类型}}
+% \WiseDocCmd{\wisereftype}{\cs{wisereftype}\marg{\WiseDocText{type}{类型}}}{v1.2026a}{2026-10-10}{v1.2026b}{2026-12-09}
 % \ifWiseDocEnglish
-% \texttt{links} accepts \texttt{none}, \texttt{numbers}, or \texttt{numbers-and-affixes}.
-% \texttt{none} suppresses all links; \texttt{numbers} links only numbers.
-% The default, \texttt{numbers-and-affixes}, also links the prefix to the first
-% target and the suffix to the last target. Connectors remain unlinked.
-% Without hyperref, all modes produce plain text. \cs{wref*} suppresses links
-% for that call without changing the configured mode.
-% \else
-% \texttt{links} 接受 \texttt{none}、\texttt{numbers} 和 \texttt{numbers-and-affixes}。
-% \texttt{none} 关闭全部链接；\texttt{numbers} 只给编号添加链接。
-% 默认的 \texttt{numbers-and-affixes} 还把前缀链接到首个对象、后缀链接到末个对象，连接词不带链接。
-% 没有 hyperref 时，所有模式都只生成普通文字。\cs{wref*} 只关闭本次调用的链接，不改变配置的模式。
-% \fi
-% \WiseDocText{Blue text in these live examples is clickable; the links lead to the demonstration targets.}{下方实际效果中的蓝色文字可点击，链接指向示例对象。}
-% \WiseDocLinkPanel
+% Automatic detection reads the active counter name together with known theorem
+% and display hooks. Whenever that default does not match your intent (for
+% instance, when a custom environment borrows a generic counter, a third-party
+% package wraps numbering in a nonstandard way, or you want to split one
+% counter into distinct labels such as inequalities versus ordinary equations),
+% override the type explicitly with \cs{wisereftype}\marg{type}.
 %
-% \ifWiseDocEnglish
-% Connectors are configurable: \texttt{number-separator} and
-% \texttt{number-last-separator} separate numbers within a group;
-% \texttt{group-separator} and \texttt{group-last-separator} separate groups;
-% \texttt{range-separator} separates range endpoints. English defaults are
-% comma--space, space--\texttt{and}--space, comma--space,
-% space--\texttt{and}--space, and an en dash, respectively.
-% \texttt{name-separator} supplies the gap between an inherited prefix name and
-% its number: a nonbreaking space in English, and no added gap in Chinese.
-% \else
-% 组内编号用 \texttt{number-separator} 和 \texttt{number-last-separator} 分隔；
-% 不同引用组用 \texttt{group-separator} 和 \texttt{group-last-separator} 分隔。
-% \texttt{range-separator} 分隔范围两端。英语默认依次为逗号加空格、空格加 \texttt{and}
-% 加空格、逗号加空格、空格加 \texttt{and} 加空格，以及连接号（en dash）。
-% \texttt{name-separator} 控制继承的前缀名称与编号之间的间距：英语使用不换行空格，中文不额外加空格。
-% \fi
-% \ifWiseDocEnglish
-% Connector settings respect grouping and survive language changes like other
-% explicit settings. An empty value removes that connector; for example:
-% \else
-% 连接词设置也遵循分组，切换语言不会清除已设置的值。留空可去掉相应连接词，例如：
-% \fi
-% \ifWiseDocEnglish
+% For a reusable custom environment, attach \cs{wisereftype} to its \hologo{LaTeX} begin
+% hook so every instance records the chosen type without extra body markup, and
+% automatic detection returns automatically when the environment ends:
 % \begin{lstlisting}
-% \wiserefsetup{
-%   number-separator={,~}, number-last-separator={~and~},
-%   group-separator={;~}, group-last-separator={;~},
-%   range-separator={--}, name-separator={},
-% }
+% \AddToHook{env/mytheorem/begin}{\wisereftype{theorem}}
 % \end{lstlisting}
-% \else
+% For an individual target or a specialized math display, place
+% \cs{wisereftype} inside a local group (or inside an \WiseDocPkg{amsmath} display right
+% before \cs{label}), and declare the new identifier in \cs{wiserefsetup} if it
+% is not built in:
 % \begin{lstlisting}
-% \wiserefsetup{
-%   number-separator={、}, number-last-separator={和},
-%   group-separator={；}, group-last-separator={；},
-%   range-separator={至}, name-separator={},
-% }
+% \wiserefsetup{ineq={prefix={Inequality~},number-format={\textup{(#1)}}}}
+% \begin{equation}
+%   \wisereftype{ineq}
+%   a < b \label{ineq:basic}
+% \end{equation}
 % \end{lstlisting}
+%
+% Because \cs{wisereftype} follows \hologo{TeX} group scoping rather than applying only
+% to the next \cs{label}, every label captured until the group closes inherits
+% that override; calling \verb|\wisereftype{}| with an empty argument restores
+% automatic detection earlier inside the same group. If a custom box
+% environment sets \verb|\wisereftype{mybox}| on entry and contains an inner
+% figure or footnote, wrap that inner target or clear the override with
+% \verb|\wisereftype{}| so the inner label keeps its own type. Inside \WiseDocPkg{amsmath}
+% displays (including \texttt{split} and \texttt{multline}), placing
+% \cs{wisereftype} before \cs{label} overrides the default \texttt{equation}
+% type while preserving \texttt{showonlyrefs} registration and
+% \verb|\tag|/\verb|\tag*| modes.
+%
+% \cs{wisereftype} alters only the type identifier written to the auxiliary
+% file: it neither steps a counter nor creates a hyperlink anchor, so it cannot
+% turn a starred heading or unnumbered theorem into a numbered target (only
+% custom-tagged displays with \verb|\tag| or \verb|\tag*| keep their type when
+% unnumbered). Assigning the same \cs{wisereftype} to two independent counters
+% groups their references together while keeping their counter contexts
+% distinct, so ranges never merge across counters. After \cs{appendix},
+% overriding to \texttt{chapter} (in chaptered classes) or \texttt{section} (in
+% article classes) maps to \texttt{appendix}; whenever you add or edit a
+% \cs{wisereftype} call, recompile so the updated record reaches the
+% \texttt{.aux} file.
+% \else
+% 自动识别默认读取当前计数器名称以及已知的定理与公式钩子。当自动结果不符合预期时
+% （例如自定义环境借用了通用计数器、第三方宏包采用了非标准编号包装，或您希望将同一计数器拆分为不同称呼，
+% 如从公式中区分出“不等式”），您可以通过 \cs{wisereftype}\marg{类型} 手动指定类型。
+%
+% 对于可复用的自定义环境，建议将 \cs{wisereftype} 挂接到其 \hologo{LaTeX} 环境起始钩子上，
+% 使环境内的标签自动记录指定类型，并在离开环境时随分组自然恢复：
+% \begin{lstlisting}
+% \AddToHook{env/mytheorem/begin}{\wisereftype{theorem}}
+% \end{lstlisting}
+% 若仅需调整单个目标或某一条公式的类型，可将 \cs{wisereftype} 置于局部 \hologo{TeX} 分组内，
+% 或直接置于 \WiseDocPkg{amsmath} 环境中的 \cs{label} 之前；指定非内置类型时，须同步在 \cs{wiserefsetup}
+% 中声明其格式：
+% \begin{lstlisting}
+% \wiserefsetup{ineq={prefix={不等式},number-format={\textup{(#1)}}}}
+% \begin{equation}
+%   \wisereftype{ineq}
+%   a < b \label{ineq:basic}
+% \end{equation}
+% \end{lstlisting}
+%
+% \cs{wisereftype} 遵循 \hologo{TeX} 分组作用域，而非仅对下一个 \cs{label} 生效：
+% 当前分组内此后捕获的全部标签都会记录为该类型，直到离开分组为止；若需在组内提前恢复自动识别，
+% 调用空参数的 \verb|\wisereftype{}| 即可。例如，当自定义框环境在入口设置了
+% \verb|\wisereftype{mybox}| 且内部嵌套了图表或脚注时，应在内部目标之前调用
+% \verb|\wisereftype{}|（或为其另设类型），防止内部标签被外层类型覆盖。在 \WiseDocPkg{amsmath}
+% 显示环境（包括 \texttt{split} 与 \texttt{multline}）中，将 \cs{wisereftype} 置于 \cs{label}
+% 之前即可覆盖默认的 \texttt{equation} 类型，同时保留 \texttt{showonlyrefs}
+% 登记与 \verb|\tag|/\verb|\tag*| 模式。
+%
+% \cs{wisereftype} 仅改变写入辅助文件的类型标识，既不递增计数器，也不创建超链接锚点，
+% 因此无法将星号标题或无编号定理变成编号对象（带 \verb|\tag| 或 \verb|\tag*| 的公式除外）。
+% 若将两个独立计数器指定为同一类型，引用会按同一类型归组，而两者各自的计数器上下文彼此独立，
+% 不会跨计数器误压缩为范围。进入 \cs{appendix} 后，显式指定的 \texttt{chapter}（含章文档类）或
+% \texttt{section}（无章文档类）会自动映射为 \texttt{appendix}；新增或修改 \cs{wisereftype}
+% 后请重新编译，使新的类型记录写入 \texttt{.aux} 文件。
 % \fi
 %
-% \subsection{\WiseDocText{Sorting and ranges}{排序与范围}}
+% \subsection{\WiseDocText{Equations, theorems, and appendices}{公式、定理与附录}}
 % \ifWiseDocEnglish
-% With \texttt{sort=true}, types follow their first occurrence in the input.
-% Numeric labels of the same type and with the same number prefix are sorted
-% in ascending order. With \texttt{compress=true}, a run of at least three
-% consecutive numeric labels becomes a range. Two labels are not compressed,
-% and compression alone does not sort reversed input.
+% \paragraph{Equations} Standard \WiseDocPkg{amsmath} displays (including
+% deferred labels in \texttt{split}, \texttt{multline}, and starred displays
+% carrying \verb|\tag| or \verb|\tag*|) and \texttt{subequations} are
+% recognized automatically, even alongside \WiseDocPkg{unicode-math}. Because
+% \WiseDocPkg{wiseref} records each equation's tagging mode separately,
+% \verb|\tag{S}| passes through \texttt{number-format} to print ``Equation (S)'',
+% whereas \verb|\tag*{S}| bypasses \texttt{number-format} to print ``Equation S''.
+% When \WiseDocPkg{mathtools}' \texttt{showonlyrefs} option is active, \cs{wref}
+% registers every cited equation through \cs{noeqref} (including interior items
+% of compressed ranges), so a subsequent pass settles the visible equation
+% numbers cleanly.
 % \else
-% \texttt{sort=true} 时，类型组按首次出现的顺序排列，
-% 同类型且编号前缀相同的数字编号按数值升序排列。
-% \texttt{compress=true} 会把至少三个连续数字编号压缩为范围，两个编号不会压缩。
-% 单独开启压缩不会对倒序输入进行排序。
+% \paragraph{公式} 标准 \WiseDocPkg{amsmath} 显示环境（含 \texttt{split}、\texttt{multline}
+% 中的延迟标签以及带 \verb|\tag|/\verb|\tag*| 的星号环境）与 \texttt{subequations}
+% 均可自动识别，且兼容 \WiseDocPkg{unicode-math}。由于宏包会单独记录自定义公式标记的模式，
+% \verb|\tag{S}| 会经由 \texttt{number-format} 输出为“式(S)”，而 \verb|\tag*{S}|
+% 则跳过编号格式直接输出为“式S”。开启 \WiseDocPkg{mathtools} 的 \texttt{showonlyrefs}
+% 选项时，\cs{wref} 会通过 \cs{noeqref} 登记所有被引用的公式（包括压缩范围的中间项），
+% 因此只需重新编译至编号稳定即可。
+% \fi
+% \WiseDocLive{tag}{\WiseDocText{Custom equation tag}{自定义公式标记}}{}{\wref{live-tag}}
+% \WiseDocLive{bare}{\WiseDocText{Unparenthesized equation tag}{无括号公式标记}}{}{\wref{live-bare}}
+% \ifWiseDocEnglish
+% \paragraph{Theorems} For theorem environments defined by standard \hologo{LaTeX},
+% \WiseDocPkg{amsthm}, or \WiseDocPkg{ntheorem}, \WiseDocPkg{wiseref} tracks the
+% environment's own identity rather than relying on the counter name alone, so
+% sibling theorems sharing one counter keep distinct types while decorative
+% wrapper boxes leave the outer theorem type intact and nested equations or
+% footnotes keep their own types. Under \WiseDocPkg{ntheorem}, unnumbered styles
+% and optional titles are likewise treated conservatively so neither turns an
+% unnumbered theorem into a numbered target nor replaces its type identifier.
+% With \WiseDocPkg{thmtools}, \texttt{restatable} environments work
+% automatically, whereas sibling counters on \hologo{TeX} Live 2026 kernels
+% require removing the kernel's \WiseDocPkg{amsthm} alias first-aid hook before
+% loading \WiseDocPkg{amsthm}, since \WiseDocPkg{wiseref} avoids altering kernel
+% hooks globally:
+% \else
+% \paragraph{定理} 对于标准 \hologo{LaTeX}、\WiseDocPkg{amsthm} 与 \WiseDocPkg{ntheorem}
+% 定义的定理类环境，宏包按环境本身而非单一计数器名来追踪目标，因此即便多个定理环境共享同一计数器，
+% 也能各自保持独立类型；同时，外层装饰性包装环境不会掩盖定理类型，定理内部嵌套的公式与脚注也会各自记录原有类型。
+% 在 \WiseDocPkg{ntheorem} 下，无编号样式与可选定理标题均按保守规则处理，
+% 既不会将无编号环境转为编号目标，也不会以可选标题替代类型标识。至于 \WiseDocPkg{thmtools}，
+% 其 \texttt{restatable} 环境可直接识别；不过在 \hologo{TeX} Live 2026 内核上为
+% \WiseDocPkg{thmtools} 定理共享计数器时，由于 \WiseDocPkg{wiseref} 不会全局改动内核钩子，
+% 您须在加载 \WiseDocPkg{amsthm} 前手动移除内核的 alias first-aid 钩子：
 % \fi
 % \begin{lstlisting}
-% \wiserefsetup{sort=true,compress=true}
-% \wref{picture-c,picture-a,picture-b}
+% \RemoveFromHook{package/amsthm/after}[firstaid/aliascounter]
+% \usepackage{amsthm,thmtools}
 % \end{lstlisting}
-% \WiseDocLive{range}{\WiseDocText{Sorting and compressing a range}{排序与范围压缩}}{\wiserefsetup{sort=true,compress=true}}{\wref{picture-c,picture-a,picture-b}}
 % \ifWiseDocEnglish
-% Both endpoints link to their figures. Custom equation tags, alphabetic sublabels, and differing
-% number prefixes are not compressed as ordinary numeric ranges.
+% \paragraph{Appendices and subfigures} Appendix detection covers both standard
+% \cs{appendix} and multi-appendix commands such as \WiseDocPkg{IEEEtran}'s
+% \cs{appendices}, while subfigure and subtable numbering and hyperlink anchors
+% follow \WiseDocPkg{subcaption} or \WiseDocPkg{subfig} directly.
 % \else
-% 范围两端分别链接到对应的图。
-% 自定义公式标记、字母子编号和编号前缀不同的对象，不会作为普通数字范围压缩。
-% \fi
-% \WiseDocText{Repeated labels are retained; no automatic deduplication is performed.}{重复标签会保留，不会自动去重。}
-%
-% \section{\WiseDocText{Numbering and compatibility}{编号与兼容性}}
-% \ifWiseDocEnglish
-% wiseref records type information alongside standard labels. It does not infer
-% a type from a label's spelling. Appendices are identified through \cs{appendix}.
-% Standard LaTeX and amsthm theorem environments retain separate types even
-% when sharing a counter. Wiseref records the type at theorem entry, so nested
-% wrappers do not change it; equations and footnotes keep their own types.
-% Subfigure numbers and destinations follow the
-% settings of subcaption or the corresponding provider; wiseref creates no
-% extra float anchors.
-% \else
-% wiseref 在标准标签旁记录类型信息，不会根据标签名称推断类型。
-% 通过 \cs{appendix} 识别附录。标准 LaTeX 和 amsthm 环境的类型在定理入口记录，
-% 共享计数器的定理、引理仍可区分；嵌套包装环境不改变类型，公式和脚注保留各自的类型。
-% 子图编号和链接目标跟随 subcaption 或相应提供方，wiseref 不会额外创建浮动体锚点。
+% \paragraph{附录与子图} 附录识别同时覆盖标准 \cs{appendix} 与 \WiseDocPkg{IEEEtran} 的
+% \cs{appendices} 等多附录命令，而子图与子表的编号及超链接锚点则直接跟随 \WiseDocPkg{subcaption}
+% 或 \WiseDocPkg{subfig}。
 % \fi
 %
+% \subsection{\WiseDocText{External documents}{跨文档引用}}
 % \ifWiseDocEnglish
-% Unicode-math has been tested with LuaLaTeX and XeLaTeX using Latin Modern Math
-% and TeX Gyre Termes Math. With mathtools' \texttt{showonlyrefs}, wref marks
-% referenced equations through the public \cs{noeqref} interface; recompile until
-% the numbers settle. Coexistence tests also cover cleveref, varioref, zref-clever,
-% caption/subcaption, subfig, enumitem, listings, longtable, algorithm packages,
-% biblatex/Biber, minted highlighting, and numbered theorem boxes.
-% Extra counters such as \texttt{lstlisting}, \texttt{algorithm}, and \texttt{algocf}
-% need their own type formats. Zref labels alone do not replace standard labels.
-% \else
-% unicode-math 的测试使用 Latin Modern Math 和 TeX Gyre Termes Math，
-% 分别用 LuaLaTeX 和 XeLaTeX 编译。使用 mathtools 的 \texttt{showonlyrefs} 时，
-% \cs{wref} 通过公开命令 \cs{noeqref} 标记被引用公式；需重新编译，直到编号稳定。
-% 还测试了与 cleveref、varioref、zref-clever、caption/subcaption、subfig、enumitem、
-% listings、longtable、算法宏包、biblatex/Biber、minted 高亮和编号定理框的配合。
-% \texttt{lstlisting}、\texttt{algorithm}、\texttt{algocf}
-% 等额外计数器需要配置类型格式。只使用 zref 标签不能替代标准标签。
-% \fi
-%
-% \ifWiseDocEnglish
-% Ntheorem environments are recognized automatically, including shared counters,
-% nested labels, and unnumbered styles. Optional titles do not replace type names.
-% With a LaTeX record-property interface and a supporting xr/xr-hyper version,
-% external types and tag modes are imported automatically. The source document
-% must load the current wiseref and be recompiled; missing type records retain
-% standard number-only fallback. Different PDFs are never compressed into one range.
-% \else
-% ntheorem 环境可自动识别，包括共享计数器、嵌套标签和无编号样式；可选标题不会替代类型名。
-% 导入外部类型和公式标记格式，需要提供记录属性接口的 LaTeX 内核，以及支持该接口的 xr/xr-hyper。
-% 源文档须加载当前版本的 wiseref 并重新编译；没有类型记录时，只显示标准引用的编号。
-% 不同 PDF 的编号不会被压缩为一个范围。
-% \fi
-% \ifWiseDocEnglish
-% For an external file \texttt{other.tex} whose label is \texttt{result}, compile
-% that file with wiseref first. A main-document example is:
-% \else
-% 外部文件 \texttt{other.tex} 的标签若为 \texttt{result}，先加载 wiseref 编译该文件，
-% 主文档可以这样引用：
-% \fi
+% When the \hologo{LaTeX} kernel provides \cs{RecordProperties} and a supporting
+% \WiseDocPkg{xr} or \WiseDocPkg{xr-hyper} package is loaded, \WiseDocPkg{wiseref}
+% imports external label types, equation tag modes, and counter contexts
+% automatically. Compile the external source \texttt{other.tex} with
+% \WiseDocPkg{wiseref} first, then declare it in the main preamble:
 % \begin{lstlisting}
 % \usepackage{xr-hyper}
 % \externaldocument[other-]{other}
 % \usepackage{wiseref}
 % \usepackage{hyperref}
 %
+% % In the document body:
 % \wref{other-result}
 % \end{lstlisting}
-% \ifWiseDocEnglish
-% The first four lines belong in the preamble and the wref call in the document body.
-% The prefix affects label identifiers, not the source numbering. Recompile the
-% source after changing its labels and the main document after updating its aux file.
 % \else
-% 前四行放在导言区，wref 调用放在正文。前缀只改变导入的标签标识，不改变源编号。
-% 源标签变化后应重新编译源文件，
-% 更新辅助文件后再编译主文档。
-% \fi
-%
-% \ifWiseDocEnglish
-% On the tested 2026 kernel, thmtools siblings need the named first-aid hook
-% removed before loading amsthm, as below. Wiseref does not disable it globally.
-% Basic tagged-PDF references passed. The comprehensive tagging test fails even
-% without wiseref, so full tagged-PDF compatibility has not been established.
-% Tested versions and configurations are listed in \texttt{test/PACKAGE-COMPATIBILITY.md}.
-% \else
-% 在测试所用的 2026 内核中，thmtools 的共享计数器需在加载 amsthm 前移除下方的 first-aid 钩子。
-% wiseref 不会自行移除它。tagged PDF 的基础引用测试通过；
-% 综合测试在未加载 wiseref 时已报错，因此尚不能确认完整的 tagged PDF 兼容性。
-% 版本和测试配置见 \texttt{test/PACKAGE-COMPATIBILITY.md}。
-% \fi
+% 当 \hologo{LaTeX} 内核提供 \cs{RecordProperties} 接口且加载了支持属性导入的 \WiseDocPkg{xr}
+% 或 \WiseDocPkg{xr-hyper} 时，\WiseDocPkg{wiseref} 会自动同步外部标签的类型、公式标记模式与计数器上下文。
+% 您只需先加载 \WiseDocPkg{wiseref} 编译外部源文件 \texttt{other.tex}，再在主文档导言区声明导入：
 % \begin{lstlisting}
-% \RemoveFromHook{package/amsthm/after}[firstaid/aliascounter]
-% \usepackage{amsthm,thmtools}
-% \end{lstlisting}
+% \usepackage{xr-hyper}
+% \externaldocument[other-]{other}
+% \usepackage{wiseref}
+% \usepackage{hyperref}
 %
-% \ifWiseDocEnglish
-% With amsmath, \verb|\tag{S}| is referenced as ``Equation (S)'', while
-% \verb|\tag*{S}| is referenced as ``Equation S''. Classes that change label
-% or equation-tag implementations may require an adapter.
-% Auto mode skips name formatters that require arguments and borrowed autoref-name
-% macros containing undefined commands, with a warning.
-% Multiple-appendix commands such as IEEEtran's \cs{appendices} are also recognized.
-% \else
-% 使用 amsmath 时，\verb|\tag{S}| 引用为“Equation (S)”或“式(S)”，
-% \verb|\tag*{S}| 则引用为“Equation S”或“式S”。
-% 改写标签或公式标记实现的文档类可能需要适配。
-% 自动模式会跳过需要参数的名称格式命令，以及含有未定义命令的 autoref 名称，并给出警告。
-% IEEEtran 的 \cs{appendices} 等多附录命令也能识别。
-% \fi
-% \WiseDocLive{tag}{\WiseDocText{A custom equation tag}{自定义公式标记}}{}{\wref{live-tag}}
-% \WiseDocLive{bare}{\WiseDocText{An unparenthesized equation tag}{不加括号的公式标记}}{}{\wref{live-bare}}
-%
-% \DescribeMacro{\wisereftype}
-% \ifWiseDocEnglish
-% Use \cs{wisereftype}\marg{type} inside a custom environment's group:
-% \else
-% 在自定义环境的分组内使用 \cs{wisereftype}\marg{类型}，例如：
-% \fi
-% \begin{lstlisting}
-% \AddToHook{env/mytheorem/begin}{\wisereftype{theorem}}
-% \end{lstlisting}
-% \ifWiseDocEnglish
-% The override applies to subsequent labels in the current TeX group and ends
-% with that group; it is not a next-label-only setting. \verb|\wisereftype{}|
-% restores automatic selection within the group. It does not create a number or
-% link destination: the environment still needs a valid standard reference target.
-% \else
-% 该设置影响当前 TeX 分组内此后的所有标签，分组结束时恢复。
-% \par
-% \verb|\wisereftype{}| 可在本组内恢复自动选择。它不建立编号或链接目标，
-% 环境仍须提供有效的标准引用目标。
-% \fi
-%
-% \ifWiseDocEnglish
-% In headings that also produce PDF bookmarks, supply plain bookmark text with
-% hyperref's \cs{texorpdfstring} if the formatted reference cannot be expanded there:
-% \begin{lstlisting}
-% \section{\texorpdfstring{See \wref{structure}}{System structure}}
-% \end{lstlisting}
-% \else
-% 标题同时生成 PDF 书签时，若格式化引用不能在书签中展开，可用 hyperref 的
-% \cs{texorpdfstring} 提供纯文字书签：
-% \begin{lstlisting}
-% \section{\texorpdfstring{见\wref{structure}}{系统结构}}
+% % 正文引用：
+% \wref{other-result}
 % \end{lstlisting}
 % \fi
 % \ifWiseDocEnglish
-% An unconfigured type falls back to the number with a warning. An undefined
-% label prints \texttt{??}. An unnumbered target falls back to the standard
-% reference with a warning rather than being treated as a new numbered target.
-% Existing auxiliary records remain readable if the package is removed.
+% The optional prefix renames only the imported label key without changing the
+% source numbering, and because targets from separate PDFs belong to distinct
+% numbering domains, they never compress into a single range. Whenever external
+% labels change, or after upgrading \WiseDocPkg{wiseref} from \texttt{v1.2026a},
+% recompile the external source before rebuilding the main document so the
+% exported properties include counter contexts; any external label lacking
+% \WiseDocPkg{wiseref} metadata falls back cleanly to a bare number.
 % \else
-% 未配置格式的类型会给出警告并只显示编号；未定义标签显示 \texttt{??}。
-% 无编号对象会给出警告并退回标准引用，不会被当作新的编号对象。
-% 移除宏包后，已有辅助文件中的记录仍可读取。
+% 可选前缀只改变导入后的标签键名而不影响源文档编号，且来自不同 PDF 的目标分属独立编号域，
+% 不会跨文档压缩为同一范围。只要外部文档的标签发生变动，或您刚从 \texttt{v1.2026a} 升级，
+% 都请先重新编译外部源文件再重新编译主文档，使导出的属性包含计数器上下文；若外部标签缺少
+% \WiseDocPkg{wiseref} 元数据，引用会自动退回标准纯编号。
+% \fi
+%
+% \subsection{\WiseDocText{Diagnostics, fallbacks, and compatibility notes}{诊断、回退与兼容性说明}}
+% \ifWiseDocEnglish
+% \begin{itemize}
+% \item \emph{Unconfigured type}: prints the number alone and emits a warning.
+% \item \emph{Undefined label}: prints \textbf{??} with a warning.
+% \item \emph{Unnumbered target}: labels placed after starred headings, headings
+%   deeper than \texttt{secnumdepth}, \cs{frontmatter} chapters,
+%   itemize/description items, or custom \verb|\item[...]| entries fall back to
+%   the standard reference with a warning rather than inheriting a preceding
+%   counter type.
+% \item \emph{Package removal}: \cs{providecommand} guards written into the
+%   \texttt{.aux} file keep existing auxiliary data readable if \WiseDocPkg{wiseref}
+%   is later removed.
+% \end{itemize}
+%
+% \WiseDocPkg{wiseref} coexists with common cross-reference and layout packages,
+% including \WiseDocPkg{cleveref}, \WiseDocPkg{varioref}, \WiseDocPkg{zref-clever}
+% (with standard \cs{label} commands), \WiseDocPkg{titlesec}, \hologo{KOMAScript},
+% \WiseDocPkg{caption}, \WiseDocPkg{subcaption}, \WiseDocPkg{subfig},
+% \WiseDocPkg{enumitem}, \WiseDocPkg{listings}, \WiseDocPkg{longtable},
+% \WiseDocPkg{algorithm}, \WiseDocPkg{algorithm2e},
+% \WiseDocPkg{biblatex}/\Hologo{biber}, \WiseDocPkg{minted},
+% \WiseDocPkg{tcolorbox}, and \WiseDocPkg{mdframed}. Document classes that
+% redefine \cs{label} or equation-tag internals may need \cs{wisereftype} or a
+% dedicated adapter, while under Tagged PDF basic references and link structures
+% pass verification on \hologo{LuaLaTeX} and \hologo{pdfLaTeX} pending upstream
+% baseline fixes for full documents.
+% \else
+% \begin{itemize}
+% \item \emph{未配置的类型}：只输出编号并给出警告。
+% \item \emph{未定义的标签}：输出 \textbf{??} 并给出警告。
+% \item \emph{无编号目标}：位于星号标题、超出 \texttt{secnumdepth} 的标题、\cs{frontmatter}
+%   章节、itemize/description 条目或自定义 \verb|\item[...]| 之后的标签，
+%   会警告并退回标准引用，以免误用前序计数器类型。
+% \item \emph{移除宏包}：宏包会在 \texttt{.aux} 文件开头写入 \cs{providecommand} 保护，
+%   日后移除 \WiseDocPkg{wiseref} 时，下一次编译可以直接读取旧的辅助文件。
+% \end{itemize}
+%
+% \WiseDocPkg{wiseref} 可与 \WiseDocPkg{cleveref}、\WiseDocPkg{varioref}、\WiseDocPkg{zref-clever}（须配合标准 \cs{label} 使用）、
+% \WiseDocPkg{titlesec}、\hologo{KOMAScript}、\WiseDocPkg{caption}、\WiseDocPkg{subcaption}、\WiseDocPkg{subfig}、
+% \WiseDocPkg{enumitem}、\WiseDocPkg{listings}、\WiseDocPkg{longtable}、\WiseDocPkg{algorithm}、\WiseDocPkg{algorithm2e}、
+% \WiseDocPkg{biblatex}/\Hologo{biber}、\WiseDocPkg{minted}、\WiseDocPkg{tcolorbox} 和 \WiseDocPkg{mdframed} 等常用宏包共存。
+% 若文档类重定义了 \cs{label} 或公式标记的底层实现，可通过 \cs{wisereftype} 或专门的适配代码处理；
+% 在 Tagged PDF 方面，\hologo{LuaLaTeX} 与 \hologo{pdfLaTeX} 下的基础引用和链接结构已经过验证，
+% 完整文档的兼容性则需等待上游基线问题修复。
+% \fi
+%
+% \subsection{\WiseDocText{Change history}{版本历史}}
+% \WiseDocRelease{v1.2026b}{2026-12-09}
+% \ifWiseDocEnglish
+% \begin{itemize}
+% \item Added \cs{wref} short flags (\texttt{<s/u/l/p>}) and the key-value
+%   command \cs{wrefopts} for call-level options and expandable conditional
+%   bookmark wrappers.
+% \item Added macro-expanded label lists with braced literal commas, BCP-47
+%   language-code fallback for custom-named \WiseDocPkg{babel} locales, and
+%   language-aware text casing.
+% \item Added built-in type and link support for \WiseDocPkg{fancyvrb} lines
+%   (\texttt{FancyVerbLine}), \WiseDocPkg{algorithm2e} lines (\texttt{AlgoLine}),
+%   and \WiseDocPkg{endnotes} (\texttt{endnote}).
+% \item Added counter-context domains for sorting and range compression,
+%   improved \WiseDocPkg{amsmath} deferred labels, \WiseDocPkg{mathtools}
+%   \texttt{showonlyrefs}, unnumbered-target and appendix detection, and fixed
+%   bookmark suffix leakage.
+% \item Reduced load and citation overhead via lazy built-in profile loading,
+%   cached sort keys, and a single-label fast path.
+% \item \emph{Upgrade note}: \texttt{.aux} files from \texttt{v1.2026a} work
+%   for ordinary references; recompile source documents (and external
+%   \WiseDocPkg{xr}/\WiseDocPkg{xr-hyper} sources) to restore numeric sorting and
+%   range compression.
+% \end{itemize}
+% \else
+% \begin{itemize}
+% \item 新增 \cs{wref} 短标志（\texttt{<s/u/l/p>}）与键值调用命令 \cs{wrefopts}，支持在可展开条件宏中安全生成 PDF 书签。
+% \item 支持宏展开提供标签列表并以花括号保护含逗号标签，支持自定义 \WiseDocPkg{babel} 区域名回退至 BCP-47 语言码及地区大小写规则。
+% \item 新增 \WiseDocPkg{fancyvrb} 代码行（\texttt{FancyVerbLine}）、\WiseDocPkg{algorithm2e} 算法行（\texttt{AlgoLine}）与 \WiseDocPkg{endnotes} 尾注（\texttt{endnote}）的内置类型及超链接适配。
+% \item 排序与范围压缩引入计数器上下文，防止跨重置、独立计数器、跨文档或 \cs{includeonly} 误合并；改进 \WiseDocPkg{amsmath} 延迟标签、\WiseDocPkg{mathtools} 的 \texttt{showonlyrefs}、无编号标题、附录识别及书签后缀处理。
+% \item 通过内置语言按需加载、排序键缓存与单标签快路降低加载及引用耗时。
+% \item \emph{升级提示}：\texttt{v1.2026a} 生成的旧 \texttt{.aux} 文件可直接用于普通引用；如需恢复数值排序与范围压缩，重新编译源文档及外部 \WiseDocPkg{xr}/\WiseDocPkg{xr-hyper} 来源文档即可。
+% \end{itemize}
+% \fi
+% \WiseDocRelease{v1.2026a}{2026-10-10}
+% \ifWiseDocEnglish
+% \begin{itemize}
+% \item Initial CTAN release with \cs{wref}, \cs{wiserefsetup}, \cs{wisereftype},
+%   twelve built-in language profiles, sorting and range compression, and
+%   configurable link scopes.
+% \end{itemize}
+% \else
+% \begin{itemize}
+% \item 首次发布于 CTAN，提供 \cs{wref}、\cs{wiserefsetup}、\cs{wisereftype}、十二种内置语言预设、排序与范围压缩及可选超链接范围。
+% \end{itemize}
 % \fi
 %
 % \paragraph{\WiseDocText{Maintenance and license}{维护与许可证}}
@@ -967,7 +1415,7 @@
 % \href{mailto:andrew.junhao.wu@gmail.com}{\nolinkurl{andrew.junhao.wu@gmail.com}}\par
 % \WiseDocText{Source and issue tracker:}{源码及问题反馈：}
 % \url{https://github.com/hithesis/wiseref}\par
-% \WiseDocText{Copyright 2026 Junhao Wu. Distributed under the LaTeX Project Public License, version 1.3c or later.}{版权所有 2026 Junhao Wu。按 LaTeX Project Public License 1.3c 或更新版本分发。}
+% \WiseDocText{Copyright 2026 Junhao Wu. Distributed under the \hologo{LaTeX} Project Public License, version 1.3c or later.}{版权所有 2026 Junhao Wu。按 \hologo{LaTeX} Project Public License 1.3c 或更新版本分发。}
 % \url{https://www.latex-project.org/lppl/}
 %
 % \clearpage
@@ -975,32 +1423,65 @@
 % \section*{\WiseDocText{Demonstration targets}{示例引用目标}}
 % \markboth{\WiseDocText{Demonstration targets}{示例引用目标}}{\WiseDocText{Demonstration targets}{示例引用目标}}
 % \ifWiseDocEnglish
-% The examples link to the objects below. Captions number the figures and table;
-% amsmath numbers the equations. Chapter and experiment examples use
-% \cs{refstepcounter} and \cs{label}, with counters separate from the manual's headings.
+% All live examples in this manual link to the targets below. The figures and
+% table are numbered by their captions, the equations by \WiseDocPkg{amsmath}, and the
+% chapter and experiment entries by dedicated counters independent of this
+% manual's section headings.
 % \else
-% 手册中的示例链接到下方对象。图表通过标题编号，公式使用 amsmath；
-% 章类型与实验目标通过 \cs{refstepcounter} 和 \cs{label} 建立。
-% 示例计数器与正文标题的计数器分开。
+% 本手册中的所有实时示例都链接到下方目标：图表由标题自动编号，公式由 \WiseDocPkg{amsmath} 编号，
+% 章类型与实验条目使用独立计数器，与手册正文的节编号相互隔离。
 % \fi
 % \par\medskip
 % \WiseDocTargets
 % \StopEventually{}
 %
 % \section{\WiseDocText{Implementation}{实现}}
+% \ifWiseDocEnglish
 % \texttt{wiseref.ins} extracts the package code from the \texttt{package} guard.
-% The default manual contains only user documentation. Remove
-% \cs{OnlyDescription} from the driver to typeset the implementation as well.
+% By default this manual prints only user documentation; remove
+% \cs{OnlyDescription} from the driver to include the annotated implementation.
+% \else
+% \texttt{wiseref.ins} 从 \texttt{package} 区块提取宏包代码。
+% 本手册默认仅排版用户文档；如需一并排版实现代码，可移除驱动中的 \cs{OnlyDescription}。
+% \fi
 %    \begin{macrocode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}[2023/06/01]
-\ProvidesExplPackage{wiseref}{2026/10/10}{1.2026a}{Typed references with configurable affixes}
-\prop_new:N \g__wise_labels_prop
+\ProvidesExplPackage{wiseref}{2026/12/09}{1.2026b}{Typed references with configurable affixes}
+% Use linked properties for O(1) label lookup; fall back to flat props on older expl3.
+\cs_if_exist:NTF \prop_new_linked:N
+  {\prop_new_linked:N \g__wise_labels_prop
+   \prop_new_linked:N \g__wise_contexts_prop}
+  {\prop_new:N \g__wise_labels_prop
+   \prop_new:N \g__wise_contexts_prop}
+\prop_new:N \g__wise_math_labels_prop
+\tl_new:N \g__wise_display_type_tl
+\bool_new:N \l__wise_display_label_bool
+\bool_new:N \l__wise_verbatim_line_bool
+\bool_new:N \g__wise_fancyvrb_ready_bool
+\bool_new:N \g__wise_algorithm_two_ready_bool
+\bool_new:N \g__wise_endnotes_ready_bool
+\int_new:N \g__wise_supplemental_anchor_int
+\prop_new:N \g__wise_counter_epochs_prop
+\prop_new:N \g__wise_counter_values_prop
+\tl_new:N \l__wise_counter_id_tl
+\tl_new:N \l__wise_counter_value_tl
+\tl_new:N \l__wise_context_tl
+\tl_new:N \l__wise_target_counter_tl
+\tl_new:N \l__wise_target_context_tl
+\bool_new:N \l__wise_reference_step_bool
 \prop_new:N \l__wise_options_prop
 \prop_new:N \l__wise_fallback_options_prop
 \prop_new:N \l__wise_user_options_prop
 \prop_new:N \l__wise_profiles_prop
 \prop_new:N \l__wise_profile_data_prop
+\int_new:N \g__wise_profile_revision_int
+\int_new:N \l__wise_profile_revision_int
+\tl_new:N \g__wise_profile_cache_key_tl
+\tl_new:N \l__wise_lang_cache_key_tl
+\tl_new:N \g__wise_lang_cache_key_tl
+\tl_new:N \g__wise_lang_cache_value_tl
+\prop_new:N \g__wise_profile_cache_prop
 \prop_new:N \l__wise_aliases_prop
 \prop_new:N \g__wise_warned_langs_prop
 \tl_new:N \l__wise_lang_tl
@@ -1044,9 +1525,14 @@
 \tl_new:N \l__wise_suffix_tl
 \tl_new:N \l__wise_prefix_override_tl
 \tl_new:N \l__wise_suffix_override_tl
+\tl_new:N \l__wise_case_tl
+\tl_new:N \l__wise_case_locale_tl
+\bool_new:N \l__wise_force_plural_bool
+\bool_new:N \l__wise_flags_valid_bool
 \tl_new:N \l__wise_value_tl
 \tl_new:N \l__wise_number_tl
 \tl_new:N \l__wise_group_type_tl
+\tl_new:N \l__wise_single_mode_tl
 \bool_new:N \l__wise_link_bool
 \bool_new:N \l__wise_link_affixes_bool
 \bool_new:N \l__wise_sort_bool
@@ -1060,24 +1546,30 @@
 \int_new:N \l__wise_group_index_int
 \int_new:N \l__wise_number_index_int
 \prop_new:N \l__wise_type_order_prop
+\prop_new:N \l__wise_domain_order_prop
+\int_new:N \l__wise_domain_order_int
+\seq_new:N \l__wise_sort_items_seq
 \seq_new:N \l__wise_sort_match_seq
-\tl_new:N \l__wise_sort_b_type_tl
 \tl_new:N \l__wise_sort_a_parent_tl
-\tl_new:N \l__wise_sort_b_parent_tl
+\tl_new:N \l__wise_sort_digits_tl
+\tl_new:N \l__wise_sort_counter_tl
+\tl_new:N \l__wise_sort_prefix_tl
 \int_new:N \l__wise_sort_a_int
-\int_new:N \l__wise_sort_b_int
 \int_new:N \l__wise_type_order_int
 \seq_new:N \l__wise_units_seq
 \seq_new:N \l__wise_run_seq
 \tl_new:N \l__wise_run_parent_tl
 \int_new:N \l__wise_run_last_int
-\bool_new:N \l__wise_numeric_bool
+\int_new:N \l__wise_run_counter_int
 \cs_generate_variant:Nn \regex_extract_once:nnNTF {nV}
-\prg_generate_conditional_variant:Nnn \tl_if_novalue:n {V} {F}
+\prg_generate_conditional_variant:Nnn \tl_if_novalue:n {V} {T,F,TF}
 \msg_new:nnn {wiseref}{unknown-type}{No~reference~format~registered~for~type~'#1';~using~the~number~only.}
 \msg_new:nnn {wiseref}{undefined}{Reference~'#1'~is~undefined.}
 \msg_new:nnn {wiseref}{unnumbered}{Reference~'#1'~has~no~numbered~target;~using~the~standard~reference.}
 \msg_new:nnn {wiseref}{bad-key}{Unknown~wiseref~option~'#1'.}
+\msg_new:nnn {wiseref}{unknown-flag}{Unknown~wref~flag~'#1';~use~s,~u,~l,~or~p.}
+\msg_new:nnn {wiseref}{conflicting-flags}{Wref~flags~'#1'~and~'#2'~cannot~be~combined.}
+\msg_new:nnn {wiseref}{unclosed-flags}{Missing~closing~'>'~in~wref~flags.}
 \msg_new:nnn {wiseref}{bad-lang-name}{Invalid~language~identifier~'#1'.}
 \msg_new:nnn {wiseref}{lang-cycle}{Language~aliases~form~a~cycle~at~'#1'.}
 \msg_new:nnn {wiseref}{unknown-lang}{No~profile~for~document~language~'#1';~using~the~English~fallback.}
@@ -1091,33 +1583,118 @@
 %    \end{macrocode}
 %
 % \subsection{Label metadata and environment adapters}
-% LaTeX writes standard labels; this package records their types and tag modes.
-% Rerun detection compares serialized text so that catcode differences are not
-% mistaken for changes to reference types.
+% Record label types, tag modes, and counter contexts alongside LaTeX's
+% standard \cs{label} output. Rerun checks compare stringified values to avoid
+% false positives from catcode differences.
 %    \begin{macrocode}
 \NewDocumentCommand \wiserefRecord { m m m }
   { \prop_gput:Nnn \g__wise_labels_prop {#1} { {#2}{#3} } }
-% A distinct suffix namespace avoids collisions with ordinary label records.
-% xr/xr-hyper preserve that suffix when adding an external document prefix.
+\NewDocumentCommand \wiserefMathLabel { m }
+  {\prop_gput:Nnn \g__wise_math_labels_prop {#1} {}}
+\NewDocumentCommand \wiserefContext { m m }
+  { \prop_gput:Nnn \g__wise_contexts_prop {#1} {#2} }
+% Track counter resets through public hooks so aliased counters share an epoch
+% via their count-register identity. Explicit sets and non-increasing adds
+% (including recursive resets) start a new domain; raw register writes are
+% outside this hook.
+\cs_new_protected:Npn \__wise_counter_epoch:
+  {
+    \prop_get:NVNTF \g__wise_counter_epochs_prop \l__wise_counter_id_tl \l__wise_counter_value_tl
+      {\prop_gput:NVx \g__wise_counter_epochs_prop \l__wise_counter_id_tl {\int_eval:n{\l__wise_counter_value_tl+1}}}
+      {\prop_gput:NVn \g__wise_counter_epochs_prop \l__wise_counter_id_tl {1}}
+  }
+\cs_new_protected:Npn \__wise_counter_change:nn #1#2
+  {
+    % Skip amsmath's measuring pass: its trial increments are restored directly
+    % on the raw register and would look like a counter reset.
+    \cs_if_exist:NTF \ifmeasuring@
+      {\legacy_if:nF {measuring@}{\__wise_counter_change_aux:nn{#1}{#2}}}
+      {\__wise_counter_change_aux:nn{#1}{#2}}
+  }
+\cs_new_protected:Npn \__wise_counter_change_aux:nn #1#2
+  {
+    \str_if_eq:nnF {#1}{page}
+      {\cs_if_exist:cT {c@#1}
+        {\tl_set:Ne \l__wise_counter_id_tl {\cs_meaning:c{c@#1}}
+         \str_if_eq:nnTF {#2}{set}
+           {\__wise_counter_epoch:}
+           {\prop_get:NVNT \g__wise_counter_values_prop \l__wise_counter_id_tl \l__wise_counter_value_tl
+             {\int_compare:nNnF {\value{#1}}>{\l__wise_counter_value_tl}{\__wise_counter_epoch:}}}
+         \prop_gput:NVx \g__wise_counter_values_prop \l__wise_counter_id_tl {\int_eval:n{\value{#1}}}}}
+  }
+\AddToHookWithArguments{cmd/setcounter/after}[wiseref/context]{\__wise_counter_change:nn{#1}{set}}
+\AddToHookWithArguments{cmd/addtocounter/after}[wiseref/context]{\__wise_counter_change:nn{#1}{add}}
+\cs_new_protected:Npn \__wise_read_counter_context:nN #1#2
+  {
+    \tl_set:Ne \l__wise_counter_id_tl {\cs_meaning:c{c@#1}}
+    \prop_get:NVNTF \g__wise_counter_epochs_prop \l__wise_counter_id_tl \l_tmpa_tl
+      {}{\tl_set:Nn \l_tmpa_tl {0}}
+    % Tag partial builds (\includeonly) so epochs from skipped files stay separate.
+    \tl_set:Ne #2
+      {{#1}{\l_tmpa_tl}{\int_eval:n{\value{#1}}}
+       \legacy_if:nT {@partsw}{{partial,\@partlist}}}
+  }
+% Snapshot the context right after \refstepcounter's increment, before any
+% unrelated steps between the target and its \label. Nested resets stay local.
+\AddToHookWithArguments{cmd/stepcounter/after}[wiseref/context]
+  {\bool_if:NT \l__wise_reference_step_bool
+     {\bool_set_false:N \l__wise_reference_step_bool
+      \tl_set:Ne \l__wise_target_counter_tl {#1}
+      \__wise_read_counter_context:nN {#1}\l__wise_target_context_tl}}
+\cs_new_protected:Npn \__wise_capture_context:
+  {
+    \tl_clear:N \l__wise_context_tl
+    % FancyVerb resets line counters via raw register writes, so these types
+    % omit context tracking and never compress into ranges.
+    \bool_lazy_any:nF
+      {{\tl_if_empty_p:N \l__wise_current_type_tl}
+       {\bool_if_p:N \l__wise_verbatim_line_bool}
+       {\str_if_eq_p:ee {\@currentcounter}{AlgoLine}}
+       {\str_if_eq_p:ee {\@currentcounter}{endnote}}}
+      {\cs_if_exist:cT {c@\@currentcounter}
+        {\str_if_eq:eeTF {\@currentcounter}{\l__wise_target_counter_tl}
+           {\tl_set_eq:NN \l__wise_context_tl \l__wise_target_context_tl}
+           {\__wise_read_counter_context:nN {\@currentcounter}\l__wise_context_tl}}}
+    \prop_get:NVNTF \g__wise_contexts_prop \l__wise_label_key_tl \l_tmpa_tl
+      {\str_if_eq:eeF{\tl_to_str:V\l__wise_context_tl}{\tl_to_str:V\l_tmpa_tl}
+        {\bool_gset_true:N\g__wise_rerun_bool}}
+      {\bool_gset_true:N\g__wise_rerun_bool}
+    \protected@write\@auxout{}
+      {\string\wiserefContext{\l__wise_label_key_tl}{\l__wise_context_tl}}
+  }
+% Store XR-visible properties under <label>@wiseref; xr/xr-hyper keep the suffix.
 \cs_new_protected:Npn\__wise_record_properties: { }
 \cs_new_protected:Npn\__wise_external_type:n #1 { }
 \cs_if_exist:NT\RecordProperties
   {\cs_if_exist:NT\IfPropertyRecordedTF
-    {\NewProperty{wiseref-type}{now}{}{\l__wise_current_type_tl}
-     \NewProperty{wiseref-format}{now}{normal}{\l__wise_format_mode_tl}
-     \cs_set_protected:Npn\__wise_record_properties:
-       {\RecordProperties{\l__wise_label_key_tl @wiseref}{wiseref-type,wiseref-format}}
+     {\NewProperty{wiseref-type}{now}{}{\l__wise_current_type_tl}
+      \NewProperty{wiseref-format}{now}{normal}{\l__wise_format_mode_tl}
+      \NewProperty{wiseref-context}{now}{}{\l__wise_context_tl}
+      \cs_set_protected:Npn\__wise_record_properties:
+        {\RecordProperties{\l__wise_label_key_tl @wiseref}{wiseref-type,wiseref-format,wiseref-context}}
      \cs_set_protected:Npn\__wise_external_type:n #1
         {\IfPropertyRecordedTF{#1@wiseref}{wiseref-type}
           {\tl_set:Ne\l__wise_current_type_tl{\RefProperty{#1@wiseref}{wiseref-type}}
            \IfPropertyRecordedTF{#1@wiseref}{wiseref-format}
              {\tl_set:Ne\l__wise_format_mode_tl{\RefProperty{#1@wiseref}{wiseref-format}}}{}}{}}}}
-% Old auxiliary files remain readable if the user later removes the package.
+% Keep old .aux files readable if wiseref is later removed.
 \AddToHook{begindocument}[wiseref]
-  {\iow_now:Nn\@auxout{\providecommand\wiserefRecord[3]{}}}
+  {\iow_now:Nn\@auxout
+     {\providecommand\wiserefRecord[3]{}\providecommand\wiserefContext[2]{}
+      \providecommand\wiserefMathLabel[1]{}}}
+% Expand label keys under \@safe@activestrue (matching \label/\ref) so Babel
+% active punctuation stays literal in keys while remaining active in prose.
+\cs_new_protected:Npn \__wise_normalize_label:nN #1#2
+  {\group_begin:
+     \cs_if_exist:NT \@safe@activestrue {\@safe@activestrue}
+     \tl_set:Ne \l_tmpa_tl {#1}
+     \exp_args:NNNV \group_end: \tl_set:Nn #2 \l_tmpa_tl}
 \cs_new_protected:Npn \__wise_capture:n #1
   {
-    \tl_set:Ne\l__wise_label_key_tl{#1}
+    \__wise_normalize_label:nN {#1}\l__wise_label_key_tl
+    \bool_if:NT \l__wise_verbatim_line_bool {\__wise_verbatim_label:}
+    \bool_set_false:N \l__wise_display_label_bool
+    \__wise_detect_display_label:
     \tl_set:Ne \l__wise_current_type_tl {\@currentcounter}
     \tl_if_empty:NF\l__wise_theorem_counter_tl
       {\str_if_eq:eeT{\@currentcounter}{\l__wise_theorem_counter_tl}
@@ -1127,18 +1704,29 @@
         {\tl_set_eq:NN\l__wise_current_type_tl\l__wise_ntheorem_type_tl}}
     \tl_if_empty:NF \l__wise_override_type_tl
       {\tl_set_eq:NN \l__wise_current_type_tl \l__wise_override_type_tl}
+    \bool_if:NT \l__wise_display_label_bool
+      {\tl_set_eq:NN \l__wise_current_type_tl \g__wise_display_type_tl
+       \prop_if_in:NVF \g__wise_math_labels_prop \l__wise_label_key_tl
+         {\bool_gset_true:N\g__wise_rerun_bool}
+       \protected@write\@auxout{}{\string\wiserefMathLabel{\l__wise_label_key_tl}}}
     \bool_if:NT \l__wise_appendix_bool
       {
         \cs_if_exist:NTF \chapter
           {\str_if_eq:VnT \l__wise_current_type_tl {chapter}{\tl_set:Nn \l__wise_current_type_tl {appendix}}}
           {\str_if_eq:VnT \l__wise_current_type_tl {section}{\tl_set:Nn \l__wise_current_type_tl {appendix}}}
       }
-    \bool_if:NT \l__wise_unnumbered_bool {\tl_clear:N \l__wise_current_type_tl}
-    \tl_if_empty:NF\l__wise_ntheorem_counter_tl
-      {\str_if_eq:eeT{\@currentcounter}{\l__wise_ntheorem_counter_tl}
-        {\bool_if:NF\l__wise_ntheorem_numbered_bool{\tl_clear:N\l__wise_current_type_tl}}}
+     \bool_if:NT \l__wise_unnumbered_bool
+       {\bool_lazy_and:nnF {\bool_if_p:N\g__wise_custom_tag_bool}
+          {\bool_lazy_or_p:nn {\bool_if_p:N\l__wise_display_label_bool}
+             {\str_if_eq_p:Vn\l__wise_current_type_tl{equation}}}
+          {\tl_clear:N \l__wise_current_type_tl}}
+    \bool_if:NF \l__wise_display_label_bool
+      {\tl_if_empty:NF\l__wise_ntheorem_counter_tl
+         {\str_if_eq:eeT{\@currentcounter}{\l__wise_ntheorem_counter_tl}
+            {\bool_if:NF\l__wise_ntheorem_numbered_bool{\tl_clear:N\l__wise_current_type_tl}}}}
     \tl_set:Nn \l__wise_format_mode_tl {normal}
-    \str_if_eq:VnT \l__wise_current_type_tl {equation}
+    \bool_lazy_or:nnT {\bool_if_p:N\l__wise_display_label_bool}
+      {\str_if_eq_p:Vn\l__wise_current_type_tl{equation}}
       {
         \bool_if:NT \g__wise_custom_tag_bool {\tl_set:Nn \l__wise_format_mode_tl {tag}}
         \bool_if:NT \g__wise_bare_tag_bool {\tl_set:Nn \l__wise_format_mode_tl {bare}}
@@ -1150,21 +1738,39 @@
       {\bool_gset_true:N\g__wise_rerun_bool}
     \protected@write\@auxout{}
       {\string\wiserefRecord{\l__wise_label_key_tl}{\l__wise_current_type_tl}{\l__wise_format_mode_tl}}
+    \__wise_capture_context:
     \__wise_record_properties:
   }
 \AddToHook{enddocument}[wiseref]
   {\bool_if:NT\g__wise_rerun_bool
     {\@latex@warning@no@line{Label(s)~may~have~changed.~Rerun~to~get~wiseref~types~right}}}
 \AddToHookWithArguments{label}[wiseref]{\__wise_capture:n{#1}}
-% Keep optional-argument refstepcounter dispatchers (e.g. cleveref) intact.
-% Page shipping alone does not create a new numbered reference target.
-\AddToHookWithArguments{cmd/stepcounter/after}[wiseref]
-  {\str_if_eq:nnF{#1}{page}{\bool_set_false:N\l__wise_unnumbered_bool}}
+% Hook before \refstepcounter so optional-argument wrappers (e.g. cleveref)
+% can still scan their own arguments undisturbed.
+\AddToHook{cmd/refstepcounter/before}[wiseref]{\__wise_numbered_target:}
+\cs_if_exist:NT \@kernel@refstepcounter
+  {\AddToHook{cmd/@kernel@refstepcounter/before}[wiseref]{\__wise_numbered_target:}}
+\AddToHook{begindocument/end}[wiseref/targets]
+  {\cs_if_exist:NT \H@refstepcounter
+     {\AddToHook{cmd/H@refstepcounter/before}[wiseref]{\__wise_numbered_target:}}
+   % LaTeX heading templates bypass \@ssect/\@schapter; assume unnumbered until
+   % the template's own \refstepcounter clears the flag.
+   \cs_if_exist:NT \ParseLaTeXeHeading
+     {\AddToHook{cmd/ParseLaTeXeHeading/before}[wiseref]
+        {\bool_set_true:N \l__wise_unnumbered_bool}}}
+\cs_new_protected:Npn \__wise_numbered_target:
+  {\bool_set_false:N\l__wise_unnumbered_bool
+   \bool_set_false:N\l__wise_verbatim_line_bool
+   \bool_set_true:N\l__wise_reference_step_bool
+   \tl_clear:N\l__wise_target_counter_tl}
 \AddToHook{cmd/appendix/after}[wiseref]{\bool_set_true:N \l__wise_appendix_bool}
-\cs_if_exist:NT\appendices
+\cs_new_protected:Npn \__wise_appendices_hook:
   {\AddToHook{cmd/appendices/after}[wiseref]{\bool_set_true:N\l__wise_appendix_bool}}
-% IEEEtran renders numbered appendices through its starred section machinery.
-% Preserve the public section command's star distinction in that mode.
+\cs_if_exist:NTF \appendices
+  {\__wise_appendices_hook:}
+  {\AddToHook{package/appendix/after}[wiseref]{\__wise_appendices_hook:}}
+% IEEEtran routes numbered appendices through its starred section internals;
+% track the user-level \section vs \section* distinction explicitly.
 \cs_new_protected:Npn\__wise_ieee_appendices:
   {
     \bool_set_true:N\l__wise_appendix_bool
@@ -1181,30 +1787,134 @@
   {\AddToHook{class/IEEEtran/after}[wiseref/ieee]
     {\AddToHook{cmd/appendices/after}[wiseref/ieee]{\__wise_ieee_appendices:}}}
 \AddToHook{cmd/@ssect/before}[wiseref]{\bool_set_true:N \l__wise_unnumbered_bool}
+% Only list environments own unnumbered items; quote/theorem/tagging internals
+% also call \@item for layout and must keep their current target.
+\AddToHook{cmd/@item/before}[wiseref]
+  {\exp_args:Ne \str_case:nn {\@currenvir}
+     {{enumerate}{\legacy_if:nF {@noitemarg}{\bool_set_true:N \l__wise_unnumbered_bool}}
+      {itemize}{\bool_set_true:N \l__wise_unnumbered_bool}
+      {description}{\bool_set_true:N \l__wise_unnumbered_bool}}}
+\cs_if_exist:NT \@sect
+  {\AddToHookWithArguments{cmd/@sect/before}[wiseref]
+     {\int_compare:nNnT {#2}>{\value{secnumdepth}}
+        {\bool_set_true:N\l__wise_unnumbered_bool}}}
 \cs_if_exist:NT \@schapter
   {\AddToHook{cmd/@schapter/before}[wiseref]{\bool_set_true:N \l__wise_unnumbered_bool}}
+\cs_if_exist:NT \@spart
+  {\AddToHook{cmd/@spart/before}[wiseref]{\bool_set_true:N \l__wise_unnumbered_bool}}
+\cs_if_exist:NT \@part
+  {\AddToHook{cmd/@part/before}[wiseref]
+     {\int_compare:nNnT {\value{secnumdepth}} < {\cs_if_exist:NTF\chapter{-1}{0}}
+        {\bool_set_true:N \l__wise_unnumbered_bool}}}
+\cs_if_exist:NT \@chapter
+  {\AddToHook{cmd/@chapter/before}[wiseref]
+     {\int_compare:nNnT {\value{secnumdepth}}<{0}
+        {\bool_set_true:N\l__wise_unnumbered_bool}
+      \cs_if_exist:NT \if@mainmatter
+        {\legacy_if:nF {@mainmatter}{\bool_set_true:N\l__wise_unnumbered_bool}}}}
+\cs_new_protected:Npn \__wise_titlesec_numbering:
+  {\legacy_if:nTF {ttl@label}
+     {\bool_set_false:N \l__wise_unnumbered_bool}
+     {\bool_set_true:N \l__wise_unnumbered_bool}}
+\cs_new_protected:Npn \__wise_titlesec:
+  {\cs_if_exist:NT \ifttl@label
+     {\AddToHook{cmd/ttl@labelling/after}[wiseref]{\__wise_titlesec_numbering:}
+      \AddToHook{cmd/ttl@mkchap/before}[wiseref]{\__wise_titlesec_numbering:}}}
+\IfPackageLoadedTF{titlesec}{\__wise_titlesec:}
+  {\AddToHook{package/titlesec/after}[wiseref]{\__wise_titlesec:}}
+\cs_new_protected:Npn \__wise_koma_headings:
+  {\cs_if_exist:NT \AddtoDoHook
+     {\AddtoDoHook{heading/branch/star}{\__wise_koma_star:n}}
+   \cs_if_exist:NT \scr@sect
+     {\AddToHookWithArguments{cmd/scr@sect/before}[wiseref]
+        {\int_compare:nNnT {##2}>{\value{secnumdepth}}
+           {\bool_set_true:N \l__wise_unnumbered_bool}}}}
+\cs_new_protected:Npn \__wise_koma_star:n #1
+  {\bool_set_true:N \l__wise_unnumbered_bool}
+\cs_if_exist:NTF \scr@sect
+  {\__wise_koma_headings:}
+  {\clist_map_inline:nn {scrartcl,scrreprt,scrbook}
+     {\AddToHook{class/#1/after}[wiseref]{\__wise_koma_headings:}}}
 \cs_new_protected:Npn \__wise_amsmath:
   {\bool_if:NF \g__wise_amsmath_ready_bool
     {\bool_gset_true:N \g__wise_amsmath_ready_bool \__wise_amsmath_install:}}
 \cs_new_protected:Npn \__wise_amsmath_install:
   {
+    % amsmath executes the label hook after the row group closes; capture any
+    % local \wisereftype override when the label is queued.
+    \AddToHook{cmd/label@in@display/before}[wiseref]
+      {\tl_if_empty:NTF \l__wise_override_type_tl
+         {\tl_gset:Nn \g__wise_display_type_tl {equation}}
+         {\tl_gset_eq:NN \g__wise_display_type_tl \l__wise_override_type_tl}}
+    \cs_set_protected:Npn \__wise_detect_display_label:
+      {\tl_if_empty:NF \g__wise_display_type_tl
+         {\__wise_normalize_label:nN {\df@label}\l_tmpb_tl
+          \str_if_eq:NNT \l_tmpb_tl \l__wise_label_key_tl
+            {\bool_set_true:N \l__wise_display_label_bool}}}
     \AddToHook{cmd/make@df@tag@@/before}[wiseref]
       {\bool_gset_true:N \g__wise_bare_tag_bool \bool_gset_true:N \g__wise_custom_tag_bool}
     \AddToHook{cmd/make@df@tag@@@/before}[wiseref]
       {\bool_gset_false:N \g__wise_bare_tag_bool \bool_gset_true:N \g__wise_custom_tag_bool}
     \AddToHook{cmd/make@display@tag/after}[wiseref]
       {\bool_gset_false:N \g__wise_bare_tag_bool \bool_gset_false:N \g__wise_custom_tag_bool}
-    \clist_map_inline:nn {equation,align,gather,multline,flalign,alignat,equation*,align*,gather*,multline*}
-      {\AddToHook{env/##1/before}[wiseref]
-        {\bool_gset_false:N \g__wise_bare_tag_bool \bool_gset_false:N \g__wise_custom_tag_bool}}
-    \clist_map_inline:nn {equation,align,gather,multline,flalign,alignat,subequations,equation*,align*,gather*,multline*}
-      {\AddToHook{env/##1/begin}[wiseref]{\wisereftype{equation}}}
+    \clist_map_inline:nn {equation,align,gather,multline,flalign,alignat}
+      {\__wise_amsmath_environment:n{##1}\__wise_amsmath_environment:n{##1*}}
+    \AddToHook{env/subequations/begin}[wiseref]{\wisereftype{equation}}
   }
+\cs_new_protected:Npn \__wise_amsmath_environment:n #1
+  {\AddToHook{env/#1/before}[wiseref]
+     {\bool_gset_false:N \g__wise_bare_tag_bool \bool_gset_false:N \g__wise_custom_tag_bool
+      \tl_gclear:N \g__wise_display_type_tl}
+   \AddToHook{env/#1/begin}[wiseref]{\wisereftype{equation}}}
+\cs_new_protected:Npn \__wise_detect_display_label: {}
 \AddToHook{package/amsmath/after}[wiseref]{\__wise_amsmath:}
 \IfPackageLoadedTF{amsmath}{\__wise_amsmath:}{}
-% Older kernels share the backing counter name between theorem environments.
-% Record the environment at theorem entry and keep it through nested wrappers;
-% nested equations/footnotes still use their own counter types.
+% fancyvrb sets the printed line number without setting \@currentcounter or a
+% hyperref anchor; add an anchor only when a line is actually labeled.
+\cs_new_protected:Npn \__wise_verbatim_label:
+  {\tl_set:Nn \@currentcounter {FancyVerbLine}
+   \__wise_supplemental_anchor:n {line}}
+\cs_new_protected:Npn \__wise_supplemental_anchor:n #1
+  {
+   \cs_if_exist:NT \hypertarget
+     {\int_gincr:N \g__wise_supplemental_anchor_int
+      \tl_set:Ne \@currentHref {wiseref.#1.\int_use:N\g__wise_supplemental_anchor_int}
+      \exp_args:NV \hypertarget \@currentHref {}}}
+\cs_new_protected:Npn \__wise_fancyvrb:
+  {\bool_if:NF \g__wise_fancyvrb_ready_bool
+     {\bool_gset_true:N \g__wise_fancyvrb_ready_bool
+      \cs_if_exist:NT \FV@refstepcounter
+        {\AddToHookWithArguments{cmd/FV@refstepcounter/after}[wiseref]
+           {\str_if_eq:nnT {##1}{FancyVerbLine}
+              {\bool_set_true:N\l__wise_verbatim_line_bool
+               \bool_set_false:N\l__wise_unnumbered_bool}}}}}
+\AddToHook{package/fancyvrb/after}[wiseref]{\__wise_fancyvrb:}
+\IfPackageLoadedTF{fancyvrb}{\__wise_fancyvrb:}{}
+% algorithm2e line macros can bypass \refstepcounter.
+\cs_new_protected:Npn \__wise_algorithm_line:
+  {\tl_set:Nn \@currentcounter {AlgoLine}
+   \bool_set_false:N \l__wise_unnumbered_bool}
+\cs_new_protected:Npn \__wise_algorithm_two:
+  {\bool_if:NF \g__wise_algorithm_two_ready_bool
+    {\bool_gset_true:N \g__wise_algorithm_two_ready_bool
+     \cs_if_exist:NT \algocf@nl@sethref
+       {\AddToHook{cmd/algocf@nl@sethref/after}[wiseref]{\__wise_algorithm_line:}}
+     \cs_if_exist:NT \nlset
+       {\AddToHook{cmd/nlset/before}[wiseref]{\__wise_algorithm_line:}}}}
+\AddToHook{package/algorithm2e/after}[wiseref]{\__wise_algorithm_two:}
+\IfPackageLoadedTF{algorithm2e}{\__wise_algorithm_two:}{}
+% endnotes sets the note mark before \enoteformat without a reference step or anchor.
+\cs_new_protected:Npn \__wise_endnotes:
+  {\bool_if:NF \g__wise_endnotes_ready_bool
+     {\bool_gset_true:N \g__wise_endnotes_ready_bool
+      \AddToHook{cmd/enoteformat/after}[wiseref]
+        {\tl_set:Nn \@currentcounter {endnote}
+         \bool_set_false:N \l__wise_unnumbered_bool
+         \__wise_supplemental_anchor:n {endnote}}}}
+\AddToHook{package/endnotes/after}[wiseref]{\__wise_endnotes:}
+\IfPackageLoadedTF{endnotes}{\__wise_endnotes:}{}
+% Capture the theorem environment name at entry so shared counters stay
+% distinct on older kernels; inner equations and footnotes keep their own types.
 \cs_new_protected:Npn \__wise_theorem_begin:n #1
   {
     \tl_set:Ne\l__wise_theorem_counter_tl{#1}
@@ -1250,8 +1960,8 @@
             {\__wise_hook_standard_theorem:N\@thm}}}
   }
 \AddToHook{begindocument/end}[wiseref/theorems]{\__wise_standard_theorems:}
-% ntheorem 1.33 has a fixed three-argument entry: environment, counter, title.
-% A before hook leaves its trailing optional-title dispatcher untouched.
+% ntheorem 1.33 passes (environment, counter, title) to \@thm; a before hook
+% leaves its trailing optional-title scanner intact.
 \cs_new_protected:Npn\__wise_ntheorem_begin:nn #1#2
   {\tl_set:Ne\l__wise_ntheorem_type_tl{#1}
    \tl_set:Ne\l__wise_ntheorem_counter_tl{#2}
@@ -1276,9 +1986,9 @@
 %    \end{macrocode}
 %
 % \subsection{Formats and language settings}
-% Profiles, inherited document names, and explicit settings are separate layers.
-% Resolve them within each reference call; language changes never rewrite user
-% settings, and grouped configuration remains local.
+% Profiles, inherited document names, and explicit settings live in separate
+% layers resolved at each reference call, so language switches leave user
+% settings untouched and TeX grouping works naturally.
 %    \begin{macrocode}
 \cs_new_protected:Npn \__wise_declare_type:n #1
   {
@@ -1377,10 +2087,35 @@
        \prop_put:Nee\l__wise_aliases_prop{\str_lowercase:n{#1}}{\str_lowercase:n{#2}}
        \__wise_canonical_lang:nN{#1}\l__wise_selected_lang_tl
        \bool_if:NTF\l__wise_alias_valid_bool
-         {\use:e{\group_end:\exp_not:N\prop_put:Nnn\exp_not:N\l__wise_aliases_prop
-           {\str_lowercase:n{#1}}{\str_lowercase:n{#2}}}}
+          {\use:e{\group_end:\exp_not:N\__wise_store_alias:nn
+            {\str_lowercase:n{#1}}{\str_lowercase:n{#2}}}}
          {\group_end:}}}
   }
+% Pre-parse profile keyvals at declaration time and bump a monotonic revision
+% counter so cache keys stay unique across nested TeX groups.
+\cs_new_protected:Npn \__wise_store_profile:nn #1#2
+  {\prop_put:Nnn \l__wise_profiles_prop {#1} {}
+   \prop_set_from_keyval:Nn \l__wise_profile_data_prop {#2}
+   \prop_set_eq:cN {l__wise_profile_#1_prop} \l__wise_profile_data_prop
+   \__wise_next_profile_revision:}
+% Built-in language names are registered immediately. Their immutable tables
+% are built at most once, even when first requested inside a local group.
+\cs_new_protected:Npn \__wise_register_builtin:nn #1#2
+  {\prop_put:Nnn \l__wise_profiles_prop {#1} {}
+   \cs_new_protected:cpn {__wise_build_profile_#1:} {#2}}
+\cs_new:Npn \__wise_profile_name:n #1
+  {\cs_if_exist:cTF {l__wise_profile_#1_prop}
+     {l__wise_profile_#1_prop}{g__wise_builtin_#1_prop}}
+\cs_new_protected:Npn \__wise_ensure_profile:n #1
+  {\cs_if_exist:cF {\__wise_profile_name:n {#1}}
+     {\use:c {__wise_build_profile_#1:}}}
+\cs_new_protected:Npn \__wise_store_alias:nn #1#2
+  {\prop_put:Nnn \l__wise_aliases_prop {#1}{#2}
+   \__wise_next_profile_revision:}
+\cs_new_protected:Npn \__wise_next_profile_revision:
+  {
+   \int_gincr:N \g__wise_profile_revision_int
+   \int_set_eq:NN \l__wise_profile_revision_int \g__wise_profile_revision_int}
 \cs_new_protected:Npn\__wise_register_profile:nn #1#2
   {
     \__wise_lang_name:nT{#1}
@@ -1389,11 +2124,13 @@
        \bool_if:NTF\l__wise_alias_valid_bool
          {
            \prop_clear:N\l__wise_profile_data_prop
-           \prop_get:NVNT\l__wise_profiles_prop\l__wise_selected_lang_tl\l__wise_profile_data_tl
-             {\exp_args:NNV\prop_set_from_keyval:Nn\l__wise_profile_data_prop\l__wise_profile_data_tl}
+            \prop_if_in:NVTF \l__wise_profiles_prop \l__wise_selected_lang_tl
+               {\exp_args:NV \__wise_ensure_profile:n \l__wise_selected_lang_tl
+                \prop_set_eq:Nc \l__wise_profile_data_prop
+                  {\__wise_profile_name:n {\l__wise_selected_lang_tl}}}{}
            \bool_set_true:N\l__wise_defining_profile_bool
            \keys_set:nn{wiseref/profile}{#2}
-           \use:e{\group_end:\exp_not:N\prop_put:Nnn\exp_not:N\l__wise_profiles_prop
+            \use:e{\group_end:\exp_not:N\__wise_store_profile:nn
              {\l__wise_selected_lang_tl}{\prop_to_keyval:N\l__wise_profile_data_prop}}
          }
          {\group_end:}}
@@ -1412,11 +2149,14 @@
            {equation}{式}{式},{section}{第}{第},{subsection}{第}{第},{subsubsection}{第}{第},
            {chapter}{第}{第},{appendix}{附录}{附录},{theorem}{定理}{定理},{lemma}{引理}{引理},
            {definition}{定义}{定义},{proposition}{命题}{命题},{corollary}{推论}{推论},
-           {enumi}{项}{项},{enumii}{项}{项},{footnote}{脚注}{脚注}}
+           {enumi}{项}{项},{enumii}{项}{项},{footnote}{脚注}{脚注},
+           {FancyVerbLine}{第}{第},{AlgoLine}{第}{第},{endnote}{尾注}{尾注}}
           {\__wise_set_builtin_type:nnn ##1}
         \clist_map_inline:nn {chapter,section,subsection,subsubsection}
           {\prop_put:Nnn \l__wise_profile_data_prop {##1/suffix}{节}}
-        \prop_put:Nnn \l__wise_profile_data_prop {chapter/suffix}{章}
+         \prop_put:Nnn \l__wise_profile_data_prop {chapter/suffix}{章}
+         \prop_put:Nnn \l__wise_profile_data_prop {FancyVerbLine/suffix}{行}
+         \prop_put:Nnn \l__wise_profile_data_prop {AlgoLine/suffix}{行}
       }
       {
         \keys_set:nn {wiseref/profile}
@@ -1429,12 +2169,14 @@
            {appendix}{Appendix~}{Appendices~},{theorem}{Theorem~}{Theorems~},
            {lemma}{Lemma~}{Lemmas~},{definition}{Definition~}{Definitions~},
            {proposition}{Proposition~}{Propositions~},{corollary}{Corollary~}{Corollaries~},
-           {enumi}{Item~}{Items~},{enumii}{Item~}{Items~},{footnote}{Footnote~}{Footnotes~}}
+           {enumi}{Item~}{Items~},{enumii}{Item~}{Items~},{footnote}{Footnote~}{Footnotes~},
+           {FancyVerbLine}{Line~}{Lines~},{AlgoLine}{Line~}{Lines~},{endnote}{Endnote~}{Endnotes~}}
           {\__wise_set_builtin_type:nnn ##1}
     }
     \prop_put:Nnn \l__wise_profile_data_prop {equation/number-format}{\textup{(##1)}}
-    \use:e{\group_end:\exp_not:N\prop_put:Nnn\exp_not:N\l__wise_profiles_prop
-      {#1}{\prop_to_keyval:N\l__wise_profile_data_prop}}
+    \prop_new:c {g__wise_builtin_#1_prop}
+    \prop_gset_eq:cN {g__wise_builtin_#1_prop} \l__wise_profile_data_prop
+    \group_end:
   }
 \cs_new_protected:Npn \__wise_set_builtin_type:nnn #1#2#3
   {
@@ -1446,10 +2188,11 @@
     \prop_put:Nnn \l__wise_profile_data_prop {#1/use-document-name}{true}
   }
 \__wise_builtin_profile:n {english}
-\__wise_builtin_profile:n {chinese}
-% Standalone names were checked against zref-clever, cleveref, and the
-% babel/polyglossia caption data. These are data declarations, not adapters to
-% those packages. Inflected sentence contexts remain explicit user settings.
+\prop_put:Nnn \l__wise_profiles_prop {english} {}
+\prop_set_eq:NN \l__wise_profile_english_prop \g__wise_builtin_english_prop
+\__wise_register_builtin:nn {chinese}{\__wise_builtin_profile:n {chinese}}
+% Default terms cross-checked against zref-clever, cleveref, and
+% babel/polyglossia data; grammatical inflection is left to user settings.
 \cs_new_protected:Npn\__wise_translated_name:nnnn #1#2#3#4
   {\__wise_set_builtin_type:nnn{#2}{#3#1}{#4#1}}
 \cs_new_protected:Npn\__wise_copy_type:nn #1#2
@@ -1457,6 +2200,9 @@
     {\prop_get:NnN\l__wise_profile_data_prop{#2/##1}\l_tmpa_tl
      \prop_put:NnV\l__wise_profile_data_prop{#1/##1}\l_tmpa_tl}}
 \cs_new_protected:Npn\__wise_translated_profile:nnnnn #1#2#3#4#5
+  {\__wise_register_builtin:nn {#1}
+     {\__wise_build_translated_profile:nnnnn {#1}{#2}{#3}{#4}{#5}}}
+\cs_new_protected:Npn \__wise_build_translated_profile:nnnnn #1#2#3#4#5
   {
     \group_begin:
     \prop_clear:N\l__wise_profile_data_prop
@@ -1472,8 +2218,15 @@
     \__wise_copy_type:nn{subsubsection}{section}
     \__wise_copy_type:nn{enumii}{enumi}
     \prop_put:Nnn\l__wise_profile_data_prop{equation/number-format}{\textup{(##1)}}
-    \use:e{\group_end:\exp_not:N\prop_put:Nnn\exp_not:N\l__wise_profiles_prop
-      {#1}{\prop_to_keyval:N\l__wise_profile_data_prop}}
+    \str_if_eq:nnT {#1}{japanese}
+      {\prop_put:Nnn \l__wise_profile_data_prop {group-separator}{、}
+       \prop_put:Nnn \l__wise_profile_data_prop {number-separator}{、}
+       \prop_put:Nnn \l__wise_profile_data_prop {chapter/suffix}{章}
+       \clist_map_inline:nn {section,subsection,subsubsection}
+         {\prop_put:Nnn \l__wise_profile_data_prop {##1/suffix}{節}}}
+    \prop_new:c {g__wise_builtin_#1_prop}
+    \prop_gset_eq:cN {g__wise_builtin_#1_prop} \l__wise_profile_data_prop
+    \group_end:
   }
 \__wise_translated_profile:nnnnn{french}{~et~}{~à~}{\nobreakspace}
   {{figure}{Figure}{Figures},{table}{Table}{Tables},
@@ -1536,12 +2289,6 @@
    {chapter}{第}{第},{section}{第}{第},{appendix}{付録}{付録},
    {theorem}{定理}{定理},{lemma}{補題}{補題},{definition}{定義}{定義},
    {proposition}{命題}{命題},{corollary}{系}{系},{enumi}{項}{項},{footnote}{脚注}{脚注}}
-\__wise_register_profile:nn{japanese}
-  {group-separator={、},number-separator={、},
-    chapter={suffix={章}},
-    section={suffix={節}},
-    subsection={suffix={節}},
-    subsubsection={suffix={節}}}
 \__wise_translated_profile:nnnnn{arabic}{~و~}{--}{\nobreakspace}
   {{figure}{الشكل}{الأشكال},{table}{الجدول}{الجداول},
    {equation}{المعادلة}{المعادلات},{chapter}{الباب}{الأبواب},
@@ -1559,29 +2306,36 @@
    francais=french,acadian=french,canadien=french,
    ngerman=german,austrian=german,naustrian=german,swissgerman=german,nswissgerman=german,
    portuges=portuguese,brazil=portuguese,brazilian=portuguese}
-\cs_new_protected:Npn\__wise_apply_profile:n #1
-  {
-    \prop_get:NnNT\l__wise_profiles_prop{#1}\l__wise_profile_data_tl
-      {\exp_args:NNV\prop_set_from_keyval:Nn\l__wise_profile_data_prop\l__wise_profile_data_tl
-       \prop_map_inline:Nn\l__wise_profile_data_prop{\prop_put:Nnn\l__wise_options_prop{##1}{##2}}}
-  }
-% IfFileLoadedTF was added after the minimum kernel. ProvidesFile has always
-% recorded versions as ver@<filename>; use that same LaTeX record on old kernels.
-\prg_new_protected_conditional:Npnn \__wise_file_loaded:n #1 {T}
-  {\cs_if_exist:NTF\IfFileLoadedTF
-     {\IfFileLoadedTF{#1}{\prg_return_true:}{\prg_return_false:}}
-     {\cs_if_exist:cTF{ver@#1}{\prg_return_true:}{\prg_return_false:}}}
+\cs_new_protected:Npn \__wise_load_profile:
+  {\prop_set_eq:NN \l__wise_fallback_options_prop \l__wise_profile_english_prop
+   \str_if_eq:VnTF \l__wise_selected_lang_tl {english}
+     {\prop_set_eq:NN \l__wise_options_prop \l__wise_fallback_options_prop}
+     {\tl_set:Ne \l_tmpa_tl
+        {{\int_use:N\l__wise_profile_revision_int}{\l__wise_selected_lang_tl}}
+      \tl_if_eq:NNTF \l_tmpa_tl \g__wise_profile_cache_key_tl
+        {\prop_set_eq:NN \l__wise_options_prop \g__wise_profile_cache_prop}
+        {\prop_set_eq:NN \l__wise_options_prop \l__wise_fallback_options_prop
+         \exp_args:NV \__wise_ensure_profile:n \l__wise_selected_lang_tl
+         \exp_args:Nc \prop_map_inline:Nn {\__wise_profile_name:n {\l__wise_selected_lang_tl}}
+           {\prop_put:Nnn \l__wise_options_prop {##1}{##2}}
+         \tl_gset_eq:NN \g__wise_profile_cache_key_tl \l_tmpa_tl
+         \prop_gset_eq:NN \g__wise_profile_cache_prop \l__wise_options_prop}}}
+% Pick the kernel file-check helper once, but query at reference time because
+% ctex may be loaded after wiseref.
+\cs_if_exist:NTF \IfFileLoadedTF
+  {\cs_new_eq:NN \__wise_file_loaded:nTF \IfFileLoadedTF}
+  {\cs_new:Npn \__wise_file_loaded:nTF #1 {\cs_if_exist:cTF {ver@#1}}}
+\cs_new:Npn \__wise_ctex_lang:
+  {\__wise_file_loaded:nTF {ctex-scheme-chinese.def} {chinese}
+     {\__wise_file_loaded:nTF {ctex-scheme-chinese-article.def} {chinese}
+        {\__wise_file_loaded:nTF {ctex-scheme-chinese-book.def} {chinese}
+           {\__wise_file_loaded:nTF {ctex-scheme-chinese-report.def} {chinese}
+              {\__wise_file_loaded:nTF {ctex-scheme-chinese-beamer.def} {chinese}
+                 {english}}}}}}
 \cs_new_protected:Npn\__wise_document_lang:N #1
   {
-    \tl_set:Nn #1 {english}
-    % The Chinese scheme is supplied by either ctex classes or the package.
-    % Check it at reference time, including when ctex was loaded later.
-    \clist_map_inline:nn
-      {ctex-scheme-chinese.def,ctex-scheme-chinese-article.def,
-       ctex-scheme-chinese-book.def,ctex-scheme-chinese-report.def,
-       ctex-scheme-chinese-beamer.def}
-      {\__wise_file_loaded:nT{##1}{\tl_set:Nn #1 {chinese}\clist_map_break:}}
-    % A real language manager is authoritative, including local switches.
+    \tl_set:Ne #1 {\__wise_ctex_lang:}
+    % Active babel/polyglossia language overrides ctex detection.
     \IfPackageLoadedTF{babel}
       {\cs_if_exist:NT\languagename{\tl_set:Ne #1 {\languagename}}}
       {\IfPackageLoadedTF{polyglossia}
@@ -1592,15 +2346,40 @@
   {
     \tl_set:Ne\l_tmpa_tl{\l__wise_lang_tl}
     \tl_trim_spaces:N\l_tmpa_tl
-    \tl_set:Ne\l_tmpa_tl{\str_lowercase:f{\l_tmpa_tl}}
     \bool_set_false:N\l__wise_auto_lang_bool
+    \str_if_eq:VnF \l_tmpa_tl {auto}
+      {\tl_set:Ne \l_tmpa_tl {\str_lowercase:f{\l_tmpa_tl}}}
     \str_if_eq:VnT\l_tmpa_tl{auto}
       {
         \bool_set_true:N\l__wise_auto_lang_bool
         \__wise_document_lang:N\l_tmpa_tl
       }
-    \exp_args:NV\__wise_canonical_lang:nN\l_tmpa_tl\l__wise_selected_lang_tl
-    \bool_if:NF\l__wise_alias_valid_bool{\tl_set:Nn\l__wise_selected_lang_tl{english}}
+    % Both the language input and the locally visible registry can change.
+    \tl_set:Ne \l__wise_lang_cache_key_tl
+      {{\int_use:N \l__wise_profile_revision_int}{\exp_not:V \l_tmpa_tl}}
+    \tl_if_eq:NNTF \l__wise_lang_cache_key_tl \g__wise_lang_cache_key_tl
+      {\tl_set_eq:NN \l__wise_selected_lang_tl \g__wise_lang_cache_value_tl}
+      {\__wise_resolve_language:}
+  }
+\cs_new_protected:Npn \__wise_resolve_language:
+  {\exp_args:NV\__wise_canonical_lang:nN\l_tmpa_tl\l__wise_selected_lang_tl
+   \bool_if:NTF \l__wise_alias_valid_bool
+     {\prop_if_in:NVTF \l__wise_profiles_prop \l__wise_selected_lang_tl
+        {\tl_gset_eq:NN \g__wise_lang_cache_key_tl \l__wise_lang_cache_key_tl
+         \tl_gset_eq:NN \g__wise_lang_cache_value_tl \l__wise_selected_lang_tl}
+        {\__wise_resolve_language_fallback:}}
+     {\tl_set:Nn\l__wise_selected_lang_tl{english}}}
+\cs_new_protected:Npn \__wise_resolve_language_fallback:
+  {
+    % Fall back to BCP-47 language code for custom-named imported locales;
+    % skip caching for fallback and error paths.
+    \bool_if:NT \l__wise_auto_lang_bool
+      {\cs_if_exist:NT \BCPdata
+         {\tl_set:Ne \l_tmpb_tl {\BCPdata{language}}
+          \tl_if_blank:VF \l_tmpb_tl
+            {\exp_args:NV \__wise_canonical_lang:nN \l_tmpb_tl \l__wise_profile_data_tl
+             \prop_if_in:NVT \l__wise_profiles_prop \l__wise_profile_data_tl
+               {\tl_set_eq:NN \l__wise_selected_lang_tl \l__wise_profile_data_tl}}}}
     \prop_if_in:NVF\l__wise_profiles_prop\l__wise_selected_lang_tl
       {
         \bool_if:NTF\l__wise_auto_lang_bool
@@ -1610,32 +2389,60 @@
           {\msg_error:nnV{wiseref}{unknown-explicit-lang}\l__wise_selected_lang_tl}
         \tl_set:Nn\l__wise_selected_lang_tl{english}
       }
-    \prop_clear:N\l__wise_options_prop
-    \__wise_apply_profile:n{english}
-    \prop_set_eq:NN\l__wise_fallback_options_prop\l__wise_options_prop
-    \str_if_eq:VnF\l__wise_selected_lang_tl{english}
-      {\exp_args:NV\__wise_apply_profile:n\l__wise_selected_lang_tl}
-    \seq_clear:N\l__wise_reference_types_seq
-    \seq_map_inline:Nn\l__wise_keys_seq
-      {\__wise_get_type:n{##1}
-        \tl_if_empty:NF\l__wise_current_type_tl
-          {\seq_if_in:NVF\l__wise_reference_types_seq\l__wise_current_type_tl
-             {\seq_put_right:NV\l__wise_reference_types_seq\l__wise_current_type_tl
-              \exp_args:NV\__wise_ensure_type_defaults:n\l__wise_current_type_tl}}}
-    \bool_if:NT\l__wise_auto_lang_bool
-      {\seq_map_inline:Nn\l__wise_reference_types_seq{\__wise_apply_document_name:n{##1}}}
-    \prop_map_inline:Nn\l__wise_user_options_prop{\prop_put:Nnn\l__wise_options_prop{##1}{##2}}
   }
-\cs_new_protected:Npn\__wise_ensure_type_defaults:n #1
-  {
-    \prop_if_in:NnF\l__wise_options_prop{#1/use-document-name}
-      {\prop_put:Nnn\l__wise_options_prop{#1/use-document-name}{true}}
-    \prop_if_in:NnF\l__wise_options_prop{#1/suffix}
-      {\prop_put:Nnn\l__wise_options_prop{#1/suffix}{}}
-    \prop_if_in:NnF\l__wise_options_prop{#1/number-format}
-      {\prop_put:Nnn\l__wise_options_prop{#1/number-format}{##1}}
-  }
+% Look up user overrides in place instead of merging them into every profile
+% copy; an explicit empty value still overrides the profile.
+\cs_new_protected:Npn \__wise_option_get:nNTF #1#2#3#4
+  {\prop_get:NnNTF \l__wise_user_options_prop {#1} #2 {#3}
+     {\prop_get:NnNTF \l__wise_options_prop {#1} #2 {#3}{#4}}}
+\cs_generate_variant:Nn \__wise_option_get:nNTF {e}
+\cs_new:Npn \__wise_option_item:n #1
+  {\prop_if_in:NnTF \l__wise_user_options_prop {#1}
+     {\prop_item:Nn \l__wise_user_options_prop {#1}}
+     {\prop_item:Nn \l__wise_options_prop {#1}}}
+\cs_generate_variant:Nn \__wise_option_item:n {e}
 % Comparison text is separate from the original name command used for output.
+\regex_const:Nn \c__wise_plain_name_regex
+  {\A (?: \c[L][A-Za-z] | \c[O][A-Za-z] | \c[S]. )* \Z}
+\seq_new:N \g__wise_plain_name_cache_seq
+\tl_new:N \l__wise_plain_name_input_tl
+\tl_new:N \l__wise_plain_name_key_tl
+\bool_new:N \l__wise_plain_name_hit_bool
+\cs_new_protected:Npn \__wise_plain_name_cached:nnN #1#2#3
+  {\tl_set:Nn \l__wise_plain_name_key_tl {#1}
+   \tl_if_eq:NNT \l__wise_plain_name_input_tl \l__wise_plain_name_key_tl
+     {\tl_set:Nn #3 {#2}
+      \bool_set_true:N \l__wise_plain_name_hit_bool
+      \seq_map_break:}}
+% Cache normalization only for literal ASCII names; macro-valued names still
+% purify at reference time.
+\cs_new_protected:Npn \__wise_normalize_plain:nNTF #1#2#3#4
+  {\tl_set:Nn \l__wise_plain_name_input_tl {#1}
+   \bool_set_false:N \l__wise_plain_name_hit_bool
+   \seq_map_inline:Nn \g__wise_plain_name_cache_seq
+     {\__wise_plain_name_cached:nnN ##1 #2}
+   \bool_if:NTF \l__wise_plain_name_hit_bool {#3}
+     {\regex_match:NnTF \c__wise_plain_name_regex {#1}
+        {\tl_set:Ne #2 {\str_lowercase:f{\tl_trim_spaces:n{#1}}}
+         \seq_gput_left:Ne \g__wise_plain_name_cache_seq
+           {{\exp_not:n{#1}}{\exp_not:V #2}}
+         \int_compare:nNnT {\seq_count:N \g__wise_plain_name_cache_seq} > {4}
+           {\seq_gpop_right:NN \g__wise_plain_name_cache_seq \l__wise_plain_name_key_tl}
+         #3}
+        {#4}}}
+% Recognizing a literal body also proves it cannot contain undefined commands.
+\cs_new_protected:Npn \__wise_normalize_literal_name:NNTF #1#2#3#4
+  {\token_if_macro:NTF #1
+      {\bool_lazy_or:nnTF
+         {\token_if_protected_macro_p:N #1}
+         {\token_if_protected_long_macro_p:N #1}
+         {#4}
+         {\tl_set:No \l_tmpa_tl {#1}
+          \exp_args:NV \__wise_normalize_plain:nNTF \l_tmpa_tl #2 {#3}{#4}}}
+      {#4}}
+\cs_new_protected:Npn \__wise_normalize_affix:NN #1#2
+  {\exp_args:NV \__wise_normalize_plain:nNTF #1#2
+     {}{\__wise_normalize_reference_text:nN {\tl_use:N #1}#2}}
 \cs_new_protected:Npn \__wise_normalize_reference_text:nN #1#2
   {
     \cs_if_exist:NT\foreignlanguage
@@ -1648,8 +2455,7 @@
     \tl_trim_spaces:N #2
     \tl_set:Ne #2{\str_lowercase:f{#2}}
   }
-% Built-in Chinese/Japanese heading names occupy the suffix; other names
-% occupy the prefix. Users place names explicitly with prefix/suffix settings.
+% Chinese and Japanese heading names go in the suffix; all others go in the prefix.
 \cs_new_protected:Npn \__wise_select_document_name_side:n #1
   {
     \tl_set:Nn\l__wise_document_name_side_tl{prefix}
@@ -1661,8 +2467,8 @@
   }
 \cs_new_protected:Npn \__wise_apply_document_name:n #1
   {
-    \prop_get:NnNTF\l__wise_user_options_prop{#1/use-document-name}\l__wise_document_name_setting_tl
-      {}{\prop_get:NnN\l__wise_options_prop{#1/use-document-name}\l__wise_document_name_setting_tl}
+    \__wise_option_get:nNTF {#1/use-document-name}\l__wise_document_name_setting_tl
+      {}{\tl_set:Nn\l__wise_document_name_setting_tl{true}}
     \str_if_eq:VnT\l__wise_document_name_setting_tl{true}
       {\__wise_select_document_name_side:n{#1}
        % An explicit affix, including an empty one, needs no inherited name.
@@ -1678,29 +2484,35 @@
        {subtable}{\tl_set:Nn\l__wise_document_name_cs_tl{tablename}}}
     % ntheorem's optional heading updates <type>name; its Keyword is the type name.
     \IfPackageLoadedTF{ntheorem}
-      {\cs_if_exist:cT{#1Keyword}{\tl_set:Nn\l__wise_document_name_cs_tl{#1Keyword}}}{}
+       {\cs_if_exist:cT{#1Keyword}{\tl_set:Nn\l__wise_document_name_cs_tl{#1Keyword}}}{}
+    \tl_set_eq:NN \l__wise_single_native_tl \l__wise_document_name_cs_tl
     \cs_if_exist:cF{\l__wise_document_name_cs_tl}
       {\tl_set:Nn\l__wise_document_name_cs_tl{#1autorefname}
        \bool_set_true:N\l__wise_document_name_from_autoref_bool}
     \cs_if_exist:cT{\l__wise_document_name_cs_tl}
-      {
-        \bool_set_true:N\l__wise_document_name_usable_bool
-        % Caption formatters taking arguments are not standalone reference names.
-        \tl_if_empty:eF{\exp_args:Nc\cs_parameter_spec:N{\l__wise_document_name_cs_tl}}
-          {\bool_set_false:N\l__wise_document_name_usable_bool}
-        \bool_if:NT\l__wise_document_name_from_autoref_bool
-          {\bool_if:NT\l__wise_document_name_usable_bool
-            {\exp_args:Nc\__wise_read_document_name_body:N{\l__wise_document_name_cs_tl}
-             \exp_args:NV\__wise_check_document_name_tokens:n\l__wise_document_name_body_tl}}
-        \bool_if:NTF\l__wise_document_name_usable_bool
-          {\__wise_inherit_document_name:n{#1}}
-          {\prop_if_in:NVF\g__wise_warned_names_prop\l__wise_document_name_cs_tl
-            {\msg_warning:nnV{wiseref}{unusable-name}\l__wise_document_name_cs_tl
-             \prop_gput:NVn\g__wise_warned_names_prop\l__wise_document_name_cs_tl{}}}
-      }
+      {\exp_args:Nc \__wise_resolve_document_name:Nn {\l__wise_document_name_cs_tl}{#1}}
   }
-\cs_new_protected:Npn \__wise_read_document_name_body:N #1
-  {\tl_set:No\l__wise_document_name_body_tl{#1}}
+\cs_new_protected:Npn \__wise_resolve_document_name:Nn #1#2
+  {
+    % Caption formatters taking arguments are not standalone reference names.
+    \tl_if_empty:eTF {\cs_parameter_spec:N #1}
+      {\__wise_normalize_literal_name:NNTF #1 \l__wise_document_name_normalized_tl
+         {\bool_set_true:N \l__wise_literal_document_name_bool
+          \__wise_inherit_document_name:n {#2}}
+         {\bool_set_true:N \l__wise_document_name_usable_bool
+          \bool_if:NT \l__wise_document_name_from_autoref_bool
+            {\tl_set:No \l__wise_document_name_body_tl {#1}
+             \exp_args:NV \__wise_check_document_name_tokens:n \l__wise_document_name_body_tl}
+          \bool_if:NTF \l__wise_document_name_usable_bool
+            {\__wise_normalize_reference_text:nN {#1}\l__wise_document_name_normalized_tl
+             \__wise_inherit_document_name:n {#2}}
+            {\__wise_warn_document_name:}}}
+      {\__wise_warn_document_name:}
+  }
+\cs_new_protected:Npn \__wise_warn_document_name:
+  {\prop_if_in:NVF \g__wise_warned_names_prop \l__wise_document_name_cs_tl
+     {\msg_warning:nnV {wiseref}{unusable-name}\l__wise_document_name_cs_tl
+      \prop_gput:NVn \g__wise_warned_names_prop \l__wise_document_name_cs_tl {}}}
 \cs_new_protected:Npn \__wise_check_document_name_tokens:n #1
   {\tl_map_inline:nn{#1}
     {\tl_if_single_token:nTF{##1}
@@ -1708,11 +2520,15 @@
       {\__wise_check_document_name_tokens:n{##1}}}}
 \cs_new_protected:Npn \__wise_inherit_document_name:n #1
   {
-    \__wise_normalize_reference_text:nN{\use:c{\l__wise_document_name_cs_tl}}\l__wise_document_name_normalized_tl
-    % Ignore unlocalized English fallback names in other languages. A native
-    % name command in an English document retains its exact spelling.
+    % Ignore unlocalized English defaults when another language is active,
+    % while keeping native English name macros exact.
+    \bool_set_false:N \l__wise_literal_fallback_bool
     \prop_get:NnNTF\l__wise_fallback_options_prop{#1/prefix}\l__wise_profile_affix_normalized_tl
-      {\__wise_normalize_reference_text:nN{\l__wise_profile_affix_normalized_tl}\l__wise_profile_affix_normalized_tl}
+      {\exp_args:NV \__wise_normalize_plain:nNTF \l__wise_profile_affix_normalized_tl
+         \l__wise_profile_affix_normalized_tl
+         {\bool_set_true:N \l__wise_literal_fallback_bool}
+         {\__wise_normalize_reference_text:nN {\tl_use:N \l__wise_profile_affix_normalized_tl}
+            \l__wise_profile_affix_normalized_tl}}
       {\tl_clear:N\l__wise_profile_affix_normalized_tl}
     \bool_set_true:N\l__wise_document_name_eligible_bool
     \tl_if_eq:NNT\l__wise_document_name_normalized_tl\l__wise_profile_affix_normalized_tl
@@ -1720,10 +2536,13 @@
        \str_if_eq:VnT\l__wise_selected_lang_tl{english}
          {\bool_if:NF\l__wise_document_name_from_autoref_bool
             {\bool_set_true:N\l__wise_document_name_eligible_bool}}}
+    % Skip empty placeholders (e.g. amsart headings) so profile names survive.
+    \tl_if_empty:NT \l__wise_document_name_normalized_tl
+      {\bool_set_false:N \l__wise_document_name_eligible_bool}
     \bool_if:NT\l__wise_document_name_eligible_bool
       {
         \prop_get:NeNTF\l__wise_options_prop{#1/\l__wise_document_name_side_tl}\l__wise_profile_affix_normalized_tl
-          {\__wise_normalize_reference_text:nN{\l__wise_profile_affix_normalized_tl}\l__wise_profile_affix_normalized_tl}
+          {\__wise_normalize_affix:NN \l__wise_profile_affix_normalized_tl\l__wise_profile_affix_normalized_tl}
           {\tl_clear:N\l__wise_profile_affix_normalized_tl}
         % A renamed term has no inferred plural; use it for both forms.
         \tl_if_eq:NNF\l__wise_document_name_normalized_tl\l__wise_profile_affix_normalized_tl
@@ -1732,19 +2551,23 @@
         \use:e{\exp_not:N\prop_put:Nnn\exp_not:N\l__wise_options_prop
           {#1/\l__wise_document_name_side_tl}{\__wise_document_name_tokens:}}
       }
+    \bool_if:NF \l__wise_document_name_eligible_bool
+      {\bool_if:NT \l__wise_document_name_from_autoref_bool
+         {\bool_if:NT \l__wise_literal_document_name_bool
+            {\bool_if:NT \l__wise_literal_fallback_bool
+               {\tl_set_eq:NN \l__wise_single_autoref_tl \l__wise_document_name_cs_tl}}}}
   }
 % Protect the name command itself while preparing the inherited affix value.
 \cs_new:Npn \__wise_document_name_tokens:
   {\exp_not:c{\l__wise_document_name_cs_tl}
    \str_if_eq:VnT\l__wise_document_name_side_tl{prefix}{\exp_not:N\__wise_document_name_separator:}}
 \cs_new:Npn \__wise_document_name_separator:
-  {\prop_item:Nn\l__wise_options_prop{name-separator}}
+  {\__wise_option_item:n{name-separator}}
 %    \end{macrocode}
 %
 % \subsection{Grouping, sorting, and ranges}
-% Type information comes from the previous auxiliary file. Ordinary numeric
-% labels are eligible for numeric sorting and range compression; custom tags
-% and alphabetic sublabels are not treated as integers.
+% Read label types from the previous run's auxiliary file; sort and compress
+% only ordinary numeric labels (leaving tags and alphabetic sublabels untouched).
 %    \begin{macrocode}
 \cs_new_protected:Npn \__wise_get_type:n #1
   {
@@ -1759,16 +2582,17 @@
   {
     \seq_if_empty:NF \l__wise_group_seq
       {\seq_put_right:Ne \l__wise_groups_seq
-        {{\exp_not:V \l__wise_previous_type_tl}{\seq_use:Nn \l__wise_group_seq {,}}}
+        {{\exp_not:V \l__wise_previous_type_tl}
+         {\seq_map_function:NN \l__wise_group_seq \__wise_group_item:n}}
        \seq_clear:N \l__wise_group_seq}
   }
-% Only canonical numeric labels are eligible. Custom tags and alphabetic
-% sublabels are never guessed to be a numeric range.
+\cs_new:Npn \__wise_group_item:n #1 {{\exp_not:n{#1}},}
+% Parse trailing integers from ordinary numeric labels; skip tags and nonnumeric forms.
 \cs_new_protected:Npn \__wise_numeric:n #1
   {
-    \bool_set_false:N \l__wise_numeric_bool
-    \tl_clear:N \l__wise_sort_a_parent_tl
-    \int_zero:N \l__wise_sort_a_int
+    \tl_set:Ne \l__wise_sort_a_parent_tl {{unsortable}{#1}}
+     \int_zero:N \l__wise_sort_a_int
+     \tl_clear:N \l__wise_sort_counter_tl
     \__wise_get_type:n {#1}
     \str_if_eq:VnT \l__wise_format_mode_tl {normal}
       {
@@ -1776,49 +2600,87 @@
           {
             \tl_set:Ne \l__wise_number_tl {\tl_item:cn {r@#1}{1}}
             \regex_extract_once:nVNTF {\A (.*?)([0-9]+)\Z} \l__wise_number_tl \l__wise_sort_match_seq
-              {\bool_set_true:N \l__wise_numeric_bool
-                \tl_set:Ne \l__wise_sort_a_parent_tl {\seq_item:Nn \l__wise_sort_match_seq {2}}
-                % Identical numeric prefixes in different PDFs are not one range.
-                \cs_if_exist:NT\IfPropertyRecordedTF
-                  {\IfPropertyRecordedTF{#1@wiseref}{xr-url}
-                     {\tl_set:Ne\l__wise_sort_a_parent_tl
-                       {{\RefProperty{#1@wiseref}{xr-url}}{\l__wise_sort_a_parent_tl}}}{}}
-               \int_set:Nn \l__wise_sort_a_int {\seq_item:Nn \l__wise_sort_match_seq {3}}}
-              {}
+              {\__wise_numeric_match:n {#1}}
+               {}
           }
       }
+  }
+\cs_new_protected:Npn \__wise_numeric_match:n #1
+  {
+    \tl_set:Ne \l__wise_sort_digits_tl {\seq_item:Nn \l__wise_sort_match_seq {3}}
+    \regex_replace_once:nnN {\A 0+} {} \l__wise_sort_digits_tl
+    \tl_if_empty:NT \l__wise_sort_digits_tl {\tl_set:Nn \l__wise_sort_digits_tl {0}}
+    % A printed identifier need not fit in a TeX integer. Leave it literal.
+    \int_compare:nNnF {\tl_count:N \l__wise_sort_digits_tl} > {10}
+      {\bool_lazy_or:nnT
+        {\int_compare_p:nNn {\tl_count:N \l__wise_sort_digits_tl} < {10}}
+        {\exp_args:NV \str_compare:nNnTF \l__wise_sort_digits_tl > {2147483647}
+           {\c_false_bool}{\c_true_bool}}
+        {\__wise_numeric_context:n {#1}}}
+  }
+\cs_new_protected:Npn \__wise_numeric_context:n #1
+  {
+    \tl_clear:N \l__wise_context_tl
+    \prop_get:NeNTF \g__wise_contexts_prop {#1} \l__wise_context_tl
+      {}
+      {\cs_if_exist:NT\IfPropertyRecordedTF
+        {\IfPropertyRecordedTF{#1@wiseref}{wiseref-context}
+          {\tl_set:Ne\l__wise_context_tl{\RefProperty{#1@wiseref}{wiseref-context}}}{}}}
+    \tl_if_empty:NF \l__wise_context_tl
+       {\tl_set:Ne \l__wise_sort_prefix_tl {\seq_item:Nn \l__wise_sort_match_seq {2}}
+       \int_set:Nn \l__wise_sort_a_int {\l__wise_sort_digits_tl}
+       % Treat a lone leading '-' as a negative sign; keep compound prefixes like 2-3 intact.
+       \str_if_eq:VnT \l__wise_sort_prefix_tl {-}
+         {\tl_clear:N \l__wise_sort_prefix_tl
+          \int_set:Nn \l__wise_sort_a_int {-\l__wise_sort_a_int}}
+       \tl_set:Ne \l__wise_sort_a_parent_tl
+         {{\exp_args:NV\tl_item:nn\l__wise_context_tl{1}}
+          {\exp_args:NV\tl_item:nn\l__wise_context_tl{2}}
+          {\exp_args:NV\tl_item:nn\l__wise_context_tl{4}}
+          {\exp_not:V\l__wise_sort_prefix_tl}}
+       \tl_set:Ne \l__wise_sort_counter_tl
+         {\exp_args:NV\tl_item:nn\l__wise_context_tl{3}}
+       % Identical numeric prefixes in different PDFs are not one range.
+       \cs_if_exist:NT\IfPropertyRecordedTF
+         {\IfPropertyRecordedTF{#1@wiseref}{xr-url}
+           {\tl_set:Ne\l__wise_sort_a_parent_tl
+             {{\RefProperty{#1@wiseref}{xr-url}}{\exp_not:V\l__wise_sort_a_parent_tl}}}{}}}
   }
 \cs_new_protected:Npn \__wise_sort:
   {
     \prop_clear:N \l__wise_type_order_prop \int_zero:N \l__wise_type_order_int
+    \prop_clear:N \l__wise_domain_order_prop \int_zero:N \l__wise_domain_order_int
+    \seq_clear:N \l__wise_sort_items_seq
     \seq_map_inline:Nn \l__wise_keys_seq
       {
-        \__wise_get_type:n {##1}
+        \__wise_numeric:n {##1}
         \prop_if_in:NVF \l__wise_type_order_prop \l__wise_current_type_tl
           {\int_incr:N \l__wise_type_order_int
            \prop_put:NVx \l__wise_type_order_prop \l__wise_current_type_tl {\int_use:N \l__wise_type_order_int}}
+        \tl_set:Ne \l_tmpa_tl {{\exp_not:V\l__wise_current_type_tl}{\exp_not:V\l__wise_sort_a_parent_tl}}
+        \prop_if_in:NVF \l__wise_domain_order_prop \l_tmpa_tl
+          {\int_incr:N \l__wise_domain_order_int
+           \prop_put:NVx \l__wise_domain_order_prop \l_tmpa_tl {\int_use:N\l__wise_domain_order_int}}
+        % Parse the label and assign its ranks once, before the merge sort.
+        \seq_put_right:Ne \l__wise_sort_items_seq
+          {{\prop_item:NV \l__wise_type_order_prop \l__wise_current_type_tl}
+           {\prop_item:NV \l__wise_domain_order_prop \l_tmpa_tl}
+           {\int_use:N \l__wise_sort_a_int}{\exp_not:n {##1}}}
       }
-    \seq_sort:Nn \l__wise_keys_seq
-      {
-        \__wise_numeric:n {##1}
-        \tl_set_eq:NN \l__wise_sort_b_type_tl \l__wise_current_type_tl
-        \tl_set_eq:NN \l__wise_sort_b_parent_tl \l__wise_sort_a_parent_tl
-        \int_set_eq:NN \l__wise_sort_b_int \l__wise_sort_a_int
-        \__wise_numeric:n {##2}
-        \int_compare:nNnTF
-          {\prop_item:NV \l__wise_type_order_prop \l__wise_sort_b_type_tl}
-          > {\prop_item:NV \l__wise_type_order_prop \l__wise_current_type_tl}
-          {\sort_return_swapped:}
-          {
-            \bool_lazy_and:nnTF
-              {\tl_if_eq_p:NN \l__wise_sort_b_type_tl \l__wise_current_type_tl}
-              {\tl_if_eq_p:NN \l__wise_sort_b_parent_tl \l__wise_sort_a_parent_tl}
-              {\int_compare:nNnTF \l__wise_sort_b_int > \l__wise_sort_a_int
-                 {\sort_return_swapped:}{\sort_return_same:}}
-              {\sort_return_same:}
-          }
-      }
+    \seq_sort:Nn \l__wise_sort_items_seq {\__wise_compare:nnnnnnnn ##1 ##2}
+    \seq_clear:N \l__wise_keys_seq
+    \seq_map_inline:Nn \l__wise_sort_items_seq
+      {\seq_put_right:Ne \l__wise_keys_seq {\__wise_sort_key:nnnn ##1}}
   }
+\cs_new:Npn \__wise_sort_key:nnnn #1#2#3#4 {\exp_not:n {#4}}
+\cs_new:Npn \__wise_compare:nnnnnnnn #1#2#3#4#5#6#7#8
+  {\int_compare:nNnTF {#1} = {#5}
+     {\int_compare:nNnTF {#2} = {#6}
+        {\__wise_compare_int:nn {#3}{#7}}
+        {\__wise_compare_int:nn {#2}{#6}}}
+     {\__wise_compare_int:nn {#1}{#5}}}
+\cs_new:Npn \__wise_compare_int:nn #1#2
+  {\int_compare:nNnTF {#1} > {#2}{\sort_return_swapped:}{\sort_return_same:}}
 \cs_new_protected:Npn \__wise_run_flush:
   {
     \int_compare:nNnTF {\seq_count:N \l__wise_run_seq} > {2}
@@ -1835,34 +2697,102 @@
         \bool_if:NTF \l__wise_compress_bool
           {
             \__wise_numeric:n {##1}
-            \bool_lazy_and:nnTF {\bool_if_p:N \l__wise_numeric_bool}
-              {\bool_lazy_and_p:nn
-                {\tl_if_eq_p:NN \l__wise_run_parent_tl \l__wise_sort_a_parent_tl}
-                {\int_compare_p:nNn {\l__wise_sort_a_int}={\l__wise_run_last_int+1}}}
-              {}
-              {\__wise_run_flush:}
-            \tl_set_eq:NN \l__wise_run_parent_tl \l__wise_sort_a_parent_tl
-            \int_set_eq:NN \l__wise_run_last_int \l__wise_sort_a_int
-            \seq_put_right:Nn \l__wise_run_seq {##1}
-            \bool_if:NF \l__wise_numeric_bool {\__wise_run_flush:}
+            \tl_if_empty:NTF \l__wise_sort_counter_tl
+              {\__wise_run_flush:\seq_put_right:Nn \l__wise_units_seq {{##1}{}}}
+              {\bool_lazy_all:nF
+                 {{!\seq_if_empty_p:N \l__wise_run_seq}
+                  {\tl_if_eq_p:NN \l__wise_run_parent_tl \l__wise_sort_a_parent_tl}
+                  {\int_compare_p:nNn {\l__wise_run_last_int} < {2147483647}}
+                  {\int_compare_p:nNn {\l__wise_sort_a_int}={\l__wise_run_last_int+1}}
+                  {\int_compare_p:nNn {\l__wise_run_counter_int} < {2147483647}}
+                  {\int_compare_p:nNn {\l__wise_sort_counter_tl}={\l__wise_run_counter_int+1}}}
+                 {\__wise_run_flush:}
+               \tl_set_eq:NN \l__wise_run_parent_tl \l__wise_sort_a_parent_tl
+               \int_set_eq:NN \l__wise_run_last_int \l__wise_sort_a_int
+               \int_set:Nn \l__wise_run_counter_int {\l__wise_sort_counter_tl}
+               \seq_put_right:Nn \l__wise_run_seq {##1}}
           }
           {\seq_put_right:Nn \l__wise_units_seq {{##1}{}}}
       }
     \__wise_run_flush:
   }
-\cs_new_protected:Npn \__wise_affix:nN #1#2
+% Parse literal flag letters without expanding macros; reset on error so
+% invalid input never partially applies.
+\cs_new_protected:Npn \__wise_flags:n #1
   {
-    \prop_get:NeNTF \l__wise_options_prop {\l__wise_group_type_tl/#1} #2 {} {\tl_clear:N #2}
-    \int_compare:nNnT {\seq_count:N \l__wise_group_seq}>{1}
-      {\prop_get:NeNT \l__wise_options_prop {\l__wise_group_type_tl/#1-plural} \l__wise_value_tl
-        {\tl_set_eq:NN #2 \l__wise_value_tl}}
+    \tl_clear:N \l__wise_case_tl
+    \bool_set_false:N \l__wise_force_plural_bool
+    \bool_set_true:N \l__wise_flags_valid_bool
+    \tl_map_inline:nn {#1}
+      {\str_case:nnF {##1}
+        {{s}{\__wise_case_flag:n{s}}
+         {u}{\__wise_case_flag:n{u}}
+         {l}{\__wise_case_flag:n{l}}
+         {p}{\bool_set_true:N\l__wise_force_plural_bool}}
+        {\bool_set_false:N\l__wise_flags_valid_bool
+         \msg_error:nnn{wiseref}{unknown-flag}{##1}
+         \tl_map_break:}}
+    \bool_if:NF \l__wise_flags_valid_bool
+      {\tl_clear:N\l__wise_case_tl
+       \bool_set_false:N\l__wise_force_plural_bool}
+  }
+\cs_new_protected:Npn \__wise_case_flag:n #1
+  {
+    \tl_if_empty:NTF \l__wise_case_tl
+      {\tl_set:Nn\l__wise_case_tl{#1}}
+      {\str_if_eq:VnF \l__wise_case_tl {#1}
+        {\bool_set_false:N\l__wise_flags_valid_bool
+         \msg_error:nnxx{wiseref}{conflicting-flags}{\l__wise_case_tl}{#1}
+         \tl_map_break:}}
+  }
+% Text case functions accept BCP-47 locales, while profiles use canonical names.
+\cs_new_protected:Npn \__wise_case_locale:
+  {\tl_set:Ne \l__wise_case_locale_tl
+    {\str_case:VnF \l__wise_selected_lang_tl
+      {{english}{en}{chinese}{zh}{french}{fr}{german}{de}
+       {spanish}{es}{portuguese}{pt}{italian}{it}{dutch}{nl}
+       {russian}{ru}{greek}{el}{japanese}{ja}{arabic}{ar}}
+       {\l__wise_selected_lang_tl}}
+   \bool_if:NT \l__wise_auto_lang_bool
+     {\cs_if_exist:NT \BCPdata
+        {\str_if_eq:eeT {\BCPdata{language}}{\l__wise_case_locale_tl}
+           {\tl_set:Ne \l_tmpa_tl {\BCPdata{casing}}
+            \tl_if_blank:VF \l_tmpa_tl
+              {\tl_set_eq:NN \l__wise_case_locale_tl \l_tmpa_tl}}}}}
+\cs_new_protected:Npn \__wise_case:N #1
+  {\str_case:Vn \l__wise_case_tl
+    {{s}{\bool_set_true:N\l_text_titlecase_check_letter_bool
+         \tl_set:Ne #1
+           {\exp_args:NV\text_titlecase_first:nn\l__wise_case_locale_tl{\tl_use:N#1}}}
+     {u}{\tl_set:Ne #1
+           {\exp_args:NV\text_uppercase:nn\l__wise_case_locale_tl{\tl_use:N#1}}}
+     {l}{\tl_set:Ne #1
+           {\exp_args:NV\text_lowercase:nn\l__wise_case_locale_tl{\tl_use:N#1}}}}}
+\cs_new_protected:Npn \__wise_case_affixes:
+  {
+    \tl_if_empty:NF \l__wise_case_tl
+      {\__wise_case_locale:
+       % Exclude color names and URL arguments from text-case conversion.
+       \cs_if_exist:NT \textcolor {\AddToNoCaseChangeList{\textcolor}}
+       \cs_if_exist:NT \color {\AddToNoCaseChangeList{\color}}
+       \cs_if_exist:NT \href {\AddToNoCaseChangeList{\href}}
+       \cs_if_exist:NT \hyperlink {\AddToNoCaseChangeList{\hyperlink}}
+       \cs_if_exist:NT \url {\AddToNoCaseChangeList{\url}}
+       \cs_if_exist:NT \nolinkurl {\AddToNoCaseChangeList{\nolinkurl}}
+       \cs_if_exist:NT \path {\AddToNoCaseChangeList{\path}}
+       \str_if_eq:VnTF \l__wise_case_tl {s}
+         {\int_compare:nNnT {\l__wise_group_index_int}={1}
+           {\tl_if_empty:NTF \l__wise_prefix_tl
+             {\tl_if_novalue:VT\l__wise_suffix_override_tl{\__wise_case:N\l__wise_suffix_tl}}
+             {\tl_if_novalue:VT\l__wise_prefix_override_tl{\__wise_case:N\l__wise_prefix_tl}}}}
+         {\tl_if_novalue:VT\l__wise_prefix_override_tl{\__wise_case:N\l__wise_prefix_tl}
+          \tl_if_novalue:VT\l__wise_suffix_override_tl{\__wise_case:N\l__wise_suffix_tl}}}
   }
 %    \end{macrocode}
 %
 % \subsection{Number and link output}
-% Reuse existing labels and destinations. An unlinked ref provides the number
-% before applying its format, avoiding nested links. Per-call overrides are
-% stored only within the reference command's group.
+% Format each number from \ref* before wrapping with \hyperref to avoid nested
+% links; per-call overrides stay local to the command's group.
 %    \begin{macrocode}
 \cs_new_protected:Npn \__wise_link:nn #1#2
   {
@@ -1875,17 +2805,31 @@
       {#2}
   }
 \cs_new_protected:Npn \__wise_number:n #1
+  {\__wise_get_type:n {#1}
+   \exp_args:NnV \__wise_number:nn {#1}\l__wise_format_mode_tl}
+% LaTeX's reference reader ends with \null. LuaTeX-ja treats that empty box
+% as a boundary and loses the following CJK/Latin glue. Suppress it only
+% while reading our number; keep user number formats and other references intact.
+\cs_new_protected:Npn \__wise_read_number:n #1
+  {\sys_if_engine_luatex:TF
+     {\IfPackageLoadedTF{luatexja}
+        {\group_begin:
+           \cs_set_eq:NN \null \prg_do_nothing:
+           \__wise_read_reference:n {#1}
+         \group_end:}
+        {\__wise_read_reference:n {#1}}}
+     {\__wise_read_reference:n {#1}}}
+\cs_new_protected:Npn \__wise_read_reference:n #1
+  {\cs_if_exist:NTF \hyperref {\ref*{#1}}{\ref{#1}}}
+\cs_new_protected:Npn \__wise_number:nn #1#2
   {
-    \__wise_get_type:n {#1}
     \cs_if_exist:cTF {r@#1}
       {
-        \cs_if_exist:NTF \hyperref
-          {\tl_set:Nn \l__wise_number_tl {\ref*{#1}}}
-          {\tl_set:Nn \l__wise_number_tl {\ref{#1}}}
-        \str_if_eq:VnTF \l__wise_format_mode_tl {bare}
+        \tl_set:Nn \l__wise_number_tl {\__wise_read_number:n {#1}}
+        \str_if_eq:nnTF {#2} {bare}
           {\tl_use:N \l__wise_number_tl}
           {
-            \prop_get:NeNTF \l__wise_options_prop {\l__wise_group_type_tl/number-format} \l__wise_value_tl
+             \__wise_option_get:eNTF {\l__wise_group_type_tl/number-format} \l__wise_value_tl
               {\use:e{\exp_not:N \cs_set:Npn \exp_not:N \__wise_format:n ##1 {\exp_not:V \l__wise_value_tl}}
                \exp_args:NV \__wise_format:n \l__wise_number_tl}
               {\tl_use:N \l__wise_number_tl}
@@ -1895,28 +2839,138 @@
   }
 \cs_new_protected:Npn \__wise_group:nn #1#2
   {
-    \tl_set:Nn \l__wise_group_type_tl {#1}
     \seq_set_from_clist:Nn \l__wise_group_seq {#2}
-    \tl_if_empty:nTF {#1}
-      {\seq_map_inline:Nn \l__wise_group_seq
-        {\cs_if_exist:cT{r@##1}{\msg_warning:nnn{wiseref}{unnumbered}{##1}}}}
-      {\prop_if_in:NnF \l__wise_options_prop {#1/prefix}
-        {\msg_warning:nnn{wiseref}{unknown-type}{#1}}}
-    \__wise_affix:nN {prefix}\l__wise_prefix_tl
-    \__wise_affix:nN {suffix}\l__wise_suffix_tl
-    \tl_if_novalue:VF \l__wise_prefix_override_tl {\tl_set_eq:NN \l__wise_prefix_tl \l__wise_prefix_override_tl}
-    \tl_if_novalue:VF \l__wise_suffix_override_tl {\tl_set_eq:NN \l__wise_suffix_tl \l__wise_suffix_override_tl}
+    \__wise_prepare_group:n {#1}
     \__wise_units:
     \int_zero:N \l__wise_number_index_int
     \bool_if:NF \l__wise_link_affixes_bool {\tl_use:N \l__wise_prefix_tl}
     \seq_map_inline:Nn \l__wise_units_seq {\__wise_unit:nn ##1}
     \bool_if:NF \l__wise_link_affixes_bool {\tl_use:N \l__wise_suffix_tl}
   }
+\cs_new_protected:Npn \__wise_prepare_group:n #1
+  {\tl_set:Nn \l__wise_group_type_tl {#1}
+    \tl_if_empty:nT {#1}
+      {\seq_map_inline:Nn \l__wise_group_seq
+        {\cs_if_exist:cT{r@##1}{\msg_warning:nnn{wiseref}{unnumbered}{##1}}}}
+    % Use the singular prefix lookup both for output and to diagnose unknown
+    % types, even when the caller overrides the prefix or requests a plural.
+    \__wise_option_get:nNTF {#1/prefix} \l__wise_prefix_tl
+      {\bool_set_true:N \l__wise_known_prefix_bool}
+      {\tl_clear:N \l__wise_prefix_tl
+       \bool_set_false:N \l__wise_known_prefix_bool
+       \tl_if_empty:nF {#1}{\msg_warning:nnn{wiseref}{unknown-type}{#1}}}
+    \tl_if_novalue:VTF \l__wise_suffix_override_tl
+      {\__wise_option_get:nNTF {#1/suffix} \l__wise_suffix_tl {} {\tl_clear:N \l__wise_suffix_tl}}
+      {\tl_set_eq:NN \l__wise_suffix_tl \l__wise_suffix_override_tl}
+    \bool_lazy_or:nnT
+      {\bool_if_p:N \l__wise_force_plural_bool}
+      {\int_compare_p:nNn {\seq_count:N \l__wise_group_seq}>{1}}
+      {\tl_if_novalue:VT \l__wise_prefix_override_tl
+         {\__wise_option_get:nNTF {#1/prefix-plural} \l__wise_prefix_tl {} {}}
+       \tl_if_novalue:VT \l__wise_suffix_override_tl
+         {\__wise_option_get:nNTF {#1/suffix-plural} \l__wise_suffix_tl {} {}}}
+    \tl_if_novalue:VF \l__wise_prefix_override_tl
+      {\tl_set_eq:NN \l__wise_prefix_tl \l__wise_prefix_override_tl}
+    \__wise_case_affixes:}
+% Single-entry fast path for unflagged single-label calls in lang=auto with
+% literal affixes and default number formatting.
+\tl_new:N \g__wise_single_key_tl
+\tl_new:N \g__wise_single_prefix_tl
+\tl_new:N \g__wise_single_suffix_tl
+\tl_new:N \g__wise_single_native_tl
+\tl_new:N \g__wise_single_autoref_tl
+\tl_new:N \l__wise_single_key_tl
+\tl_new:N \l__wise_single_native_tl
+\tl_new:N \l__wise_single_autoref_tl
+\prop_new:N \g__wise_single_overrides_prop
+\cs_new_eq:NN \__wise_cached_autoref: \scan_stop:
+\bool_new:N \l__wise_literal_document_name_bool
+\bool_new:N \l__wise_literal_fallback_bool
+\bool_new:N \l__wise_known_prefix_bool
+\cs_new_protected:Npn \__wise_single_cached:nn #1#2
+  {\tl_if_eq:NNTF \l__wise_single_key_tl \g__wise_single_key_tl
+     {\cs_if_eq:NNTF \l__wise_user_options_prop \g__wise_single_overrides_prop
+        {\IfPackageLoadedTF{ntheorem}{#2}
+              {\cs_if_exist:cTF {\g__wise_single_native_tl} {#2}
+                 {\cs_if_exist:cTF {\g__wise_single_autoref_tl}
+                    {\exp_args:NNc \cs_if_eq:NNTF \__wise_cached_autoref:
+                       {\g__wise_single_autoref_tl} {#1}{#2}}
+                    {#2}}}}
+        {#2}}
+     {#2}}
+\cs_new_protected:Npn \__wise_single_save:
+  {\bool_if:NT \l__wise_known_prefix_bool
+     {\tl_if_empty:NF \l__wise_single_autoref_tl
+        {\IfPackageLoadedTF{ntheorem}{}{\__wise_single_save_literal:}}}}
+\cs_new_protected:Npn \__wise_single_save_literal:
+  {\__wise_option_get:eNTF {\l__wise_current_type_tl/number-format} \l__wise_value_tl
+     {\tl_if_eq:NnT \l__wise_value_tl {##1}{\__wise_single_save_affixes:}}
+     {\__wise_single_save_affixes:}}
+\cs_new_protected:Npn \__wise_single_save_affixes:
+  {\exp_args:NV \__wise_normalize_plain:nNTF \l__wise_prefix_tl \l_tmpa_tl
+        {\exp_args:NV \__wise_normalize_plain:nNTF \l__wise_suffix_tl \l_tmpa_tl
+           {\tl_gset_eq:NN \g__wise_single_key_tl \l__wise_single_key_tl
+            \tl_gset_eq:NN \g__wise_single_prefix_tl \l__wise_prefix_tl
+            \tl_gset_eq:NN \g__wise_single_suffix_tl \l__wise_suffix_tl
+            \tl_gset_eq:NN \g__wise_single_native_tl \l__wise_single_native_tl
+            \tl_gset_eq:NN \g__wise_single_autoref_tl \l__wise_single_autoref_tl
+            \exp_args:NNc \cs_gset_eq:NN \__wise_cached_autoref: {\l__wise_single_autoref_tl}
+            \prop_gset_eq:NN \g__wise_single_overrides_prop \l__wise_user_options_prop}
+           {}}
+        {}}
+\cs_new_protected:Npn \__wise_single:n #1
+  {\__wise_get_type:n {#1}
+   \tl_set_eq:NN \l__wise_single_mode_tl \l__wise_format_mode_tl
+   \bool_if:NTF \l__wise_auto_lang_bool
+     {\__wise_single_auto:n {#1}}
+     {\__wise_single_slow:n {#1}}}
+\cs_new_protected:Npn \__wise_single_auto:n #1
+  {
+   \bool_lazy_all:nTF
+     {{\tl_if_empty_p:N \l__wise_case_tl}
+      {!\l__wise_force_plural_bool}
+      {\exp_args:NV \tl_if_novalue_p:n \l__wise_prefix_override_tl}
+      {\exp_args:NV \tl_if_novalue_p:n \l__wise_suffix_override_tl}}
+     {\tl_set:Ne \l__wise_single_key_tl
+        {{\int_use:N \l__wise_profile_revision_int}{\l__wise_selected_lang_tl}
+         {\exp_not:V \l__wise_current_type_tl}}
+      \__wise_single_cached:nn
+        {\tl_set_eq:NN \l__wise_prefix_tl \g__wise_single_prefix_tl
+         \tl_set_eq:NN \l__wise_suffix_tl \g__wise_single_suffix_tl
+         \__wise_single_output:nn {#1}{\__wise_number:nn {#1}{bare}}}
+        {\__wise_single_prepare:
+         \__wise_single_save:
+         \__wise_single_output:nn {#1}
+           {\exp_args:NnV \__wise_number:nn {#1}\l__wise_single_mode_tl}}}
+     {\__wise_single_slow:n {#1}}}
+\cs_new_protected:Npn \__wise_single_slow:n #1
+  {\__wise_single_prepare:
+   \__wise_single_output:nn {#1}
+     {\exp_args:NnV \__wise_number:nn {#1}\l__wise_single_mode_tl}}
+\cs_new_protected:Npn \__wise_single_prepare:
+  {\__wise_load_profile:
+   \tl_clear:N \l__wise_single_autoref_tl
+   \bool_set_false:N \l__wise_literal_document_name_bool
+   \bool_if:NT \l__wise_auto_lang_bool
+     {\tl_if_empty:NF \l__wise_current_type_tl
+        {\exp_args:NV \__wise_apply_document_name:n \l__wise_current_type_tl}}
+   \seq_set_eq:NN \l__wise_group_seq \l__wise_keys_seq
+   \int_set:Nn \l__wise_group_index_int {1}
+   \exp_args:NV \__wise_prepare_group:n \l__wise_current_type_tl}
+\cs_new_protected:Npn \__wise_single_output:nn #1#2
+  {\bool_if:NTF \l__wise_link_affixes_bool
+     {\__wise_link:nn {#1}
+        {\tl_use:N \l__wise_prefix_tl
+          #2
+         \tl_use:N \l__wise_suffix_tl}}
+     {\tl_use:N \l__wise_prefix_tl
+       \__wise_link:nn {#1}{#2}
+      \tl_use:N \l__wise_suffix_tl}}
 \cs_new_protected:Npn \__wise_unit:nn #1#2
   {
         \int_incr:N \l__wise_number_index_int
         \int_compare:nNnT \l__wise_number_index_int > {1}
-          {\prop_item:Ne \l__wise_options_prop
+          {\__wise_option_item:e
             {\int_compare:nNnTF \l__wise_number_index_int = {\seq_count:N \l__wise_units_seq}
                {number-last-separator}{number-separator}}}
         \__wise_link:nn {#1}
@@ -1929,30 +2983,175 @@
                 {\int_compare:nNnT \l__wise_number_index_int = {\seq_count:N \l__wise_units_seq}{\tl_use:N \l__wise_suffix_tl}}}
           }
         \tl_if_empty:nF {#2}
-          {\prop_item:Nn \l__wise_options_prop {range-separator}
+          {\__wise_option_item:n {range-separator}
            \__wise_link:nn {#2}
              {\__wise_number:n {#2}
               \bool_if:NT \l__wise_link_affixes_bool
                 {\int_compare:nNnT \l__wise_number_index_int = {\seq_count:N \l__wise_units_seq}{\tl_use:N \l__wise_suffix_tl}}}}
   }
-% Inform mathtools that all equation labels in the call are referenced, including
-% intermediate labels in compressed ranges. Its public API handles showonlyrefs.
+% Notify mathtools' showonlyrefs via \noeqref for every equation label in the
+% call, including interior labels of compressed ranges.
 \cs_new_protected:Npn\__wise_mark_equations:
   {\IfPackageLoadedTF{mathtools}
      {\cs_if_exist:NT\noeqref
-       {\seq_map_inline:Nn\l__wise_keys_seq
-         {\__wise_get_type:n{##1}
-          \str_if_eq:VnT\l__wise_current_type_tl{equation}{\noeqref{##1}}}}}{}}
-\NewDocumentCommand \wref {s o m o}
+        {\seq_map_inline:Nn\l__wise_keys_seq
+          {\prop_if_in:NeTF \g__wise_math_labels_prop {##1}
+             {\noeqref{##1}}
+             {\__wise_get_type:n{##1}
+              \str_if_eq:VnT\l__wise_current_type_tl{equation}{\noeqref{##1}}}}}}{}}
+% Match '<' and '>' by character code because Babel shorthands can make them active.
+\NewDocumentCommand \wref {s}
+  {\peek_remove_spaces:n
+     {\peek_charcode_remove:NTF <
+        {\__wise_scan_flags:nn {#1}{}}
+        {\__wise_reference: {#1}{}}}}
+\cs_new_protected:Npn \__wise_scan_flags:nn #1#2
+  {\peek_remove_spaces:n
+     {\peek_charcode_remove:NTF >
+        {\__wise_reference: {#1}{#2}}
+        {\peek_catcode:NTF \c_group_begin_token
+           {\__wise_unclosed_flags:n {#1}}
+           {\peek_meaning:NTF \par
+              {\__wise_unclosed_flags:n {#1}}
+              {\peek_charcode:NTF [
+                 {\__wise_unclosed_flags:n {#1}}
+                 {\__wise_scan_flags:nnN {#1}{#2}}}}}}}
+\cs_new_protected:Npn \__wise_scan_flags:nnN #1#2#3
+  {\__wise_scan_flags:nn {#1}{#2#3}}
+\cs_new_protected:Npn \__wise_unclosed_flags:n #1
+  {\msg_error:nn {wiseref}{unclosed-flags}\__wise_reference: {#1}{}}
+% In PDF bookmarks, delegate to hyperref's expandable \ref for bare numbers.
+\NewExpandableDocumentCommand \__wise_pdf_reference: {s D<>{} o m}
+  {\__wise_pdf_numbers:n {#4}}
+\NewExpandableDocumentCommand \__wise_pdf_reference_options: {s m m}
+  {\__wise_pdf_numbers:n {#3}}
+\cs_new:Npn \__wise_pdf_numbers:n #1
+  {\exp_args:Ne \tl_tail:n
+     {\exp_args:Ne \clist_map_function:nN {#1}\__wise_pdf_item:n}}
+\cs_new:Npn \__wise_pdf_item:n #1 {{,\space}\ref{#1}}
+% Strip trailing [suffix] before hyperref's \xdef so brackets from unrelated
+% macros are not misread as suffixes and discarded suffixes never expand.
+\quark_new:N \q__wise_pdf_end
+\tl_new:N \l__wise_pdf_input_tl
+\tl_new:N \l__wise_pdf_string_tl
+\seq_new:N \l__wise_pdf_wrapper_match_seq
+\regex_const:Nn \c__wise_pdf_wrapper_args_regex {\A (\x{23}[1-9])* \Z}
+\regex_const:Nn \c__wise_pdf_forwarder_regex
+  {\A [^\x{5C}\x{7B}\x{7D}\x{23}]* \x{5C} ([A-Za-z@:_]+) \s}
+% Unwrap simple mandatory-argument macros whose expansion starts with \wref
+% (optionally after literal text).
+\cs_new_protected:Npn \__wise_pdf_wrapper:NnTF #1#2#3#4
+  {\token_if_macro:NTF #1
+     {\exp_args:NNe \regex_match:NnTF \c__wise_pdf_wrapper_args_regex {\cs_parameter_spec:N #1}
+        {\exp_args:Ne \__wise_pdf_wrapper_body:nnTF {\cs_replacement_spec:N #1}{#2}{#3}{#4}}
+        {#4}}
+     {#4}}
+\cs_new_protected:Npn \__wise_pdf_wrapper_body:nnTF #1#2#3#4
+  {\int_compare:nNnTF {#2} < {12}
+     {\regex_extract_once:NnNTF \c__wise_pdf_forwarder_regex {#1} \l__wise_pdf_wrapper_match_seq
+        {\exp_args:Ne \__wise_pdf_forwarder:nnTF
+           {\seq_item:Nn \l__wise_pdf_wrapper_match_seq {2}} {#2}{#3}{#4}}
+        {#4}}
+     {#4}}
+\cs_new_protected:Npn \__wise_pdf_forwarder:nnTF #1#2#3#4
+  {\cs_if_exist:cTF {#1}
+     {\exp_args:Nc \__wise_pdf_forwarder_aux:NnTF {#1}{#2}{#3}{#4}}
+     {#4}}
+\cs_new_protected:Npn \__wise_pdf_forwarder_aux:NnTF #1#2#3#4
+  {\token_if_eq_meaning:NNTF #1 \__wise_pdf_reference:
+     {#3}{\__wise_pdf_wrapper:NnTF #1 {#2+1}{#3}{#4}}}
+\cs_new_protected:Npn \__wise_pdf_strip:n #1
+  {\tl_if_eq:nnF {#1}{\q__wise_pdf_end}
+     {\tl_if_head_is_space:nTF {#1}
+        {\__wise_pdf_space:w #1\q_stop}
+        {\tl_if_head_is_group:nTF {#1}
+           {\__wise_pdf_group:w #1\q_stop}
+           {\__wise_pdf_token:Nw #1\q_stop}}}}
+\cs_new_protected:Npn \__wise_pdf_space:w #1 ~ #2\q_stop
+  {\tl_put_right:Nn \l__wise_pdf_string_tl {~}
+   \__wise_pdf_strip:n {#2}}
+\cs_new_protected:Npn \__wise_pdf_group:w #1#2\q_stop
+  {\group_begin:
+     \tl_clear:N \l__wise_pdf_string_tl
+     \__wise_pdf_strip:n {#1\q__wise_pdf_end}
+     \exp_args:NNV \group_end: \__wise_pdf_put_group:n \l__wise_pdf_string_tl
+   \__wise_pdf_strip:n {#2}}
+\cs_new_protected:Npn \__wise_pdf_put_group:n #1
+  {\tl_put_right:Nn \l__wise_pdf_string_tl {{#1}}}
+\cs_new_protected:Npn \__wise_pdf_token:Nw #1#2\q_stop
+  {\token_if_eq_meaning:NNTF #1 \__wise_pdf_reference:
+     {\__wise_pdf_scan_wref: #2\q_stop}
+     {\__wise_pdf_wrapper:NnTF #1 {0}
+        {\exp_after:wN \__wise_pdf_resume:w #1#2\q_stop}
+        {\tl_put_right:Nn \l__wise_pdf_string_tl {#1}
+         \__wise_pdf_strip:n {#2}}}}
+\NewDocumentCommand \__wise_pdf_scan_reference: {m m o m o}
+  {\tl_put_right:Nn \l__wise_pdf_string_tl {\__wise_pdf_numbers:n {#4}}
+   \__wise_pdf_resume:w}
+\cs_new_protected:Npn \__wise_pdf_resume:w #1\q_stop
+  {\__wise_pdf_strip:n {#1}}
+\cs_new_protected:Npn \__wise_pdf_stringdef:Nn #1#2
+  {\group_begin:
+     \tl_set:Nn \l__wise_pdf_input_tl {#2\q__wise_pdf_end}
+     \tl_put_right:Nn \pdfstringdefPreHook {\__wise_pdf_prepare:}
+     \__wise_pdf_saved_stringdef:Nn #1 {\l__wise_pdf_string_tl}
+   \group_end:}
+\cs_new_protected:Npn \__wise_pdf_prepare:
+  {\group_begin:
+     \tl_clear:N \l__wise_pdf_string_tl
+     \cs_set_eq:NN \__wise_reference: \__wise_pdf_scan_reference:
+     \exp_args:NV \__wise_pdf_strip:n \l__wise_pdf_input_tl
+     \exp_args:NNNV \group_end: \tl_set:Nn \l__wise_pdf_string_tl \l__wise_pdf_string_tl}
+\cs_new_protected:Npn \__wise_bookmarks:
+  {\cs_new_eq:NN \__wise_pdf_saved_stringdef:Nn \pdfstringdef
+   \cs_new_eq:NN \__wise_pdf_scan_wref: \wref
+   \cs_set_eq:NN \pdfstringdef \__wise_pdf_stringdef:Nn
+   \pdfstringdefDisableCommands
+     {\cs_set_eq:NN \wref \__wise_pdf_reference:
+      \cs_set_eq:NN \wrefopts \__wise_pdf_reference_options:}}
+\IfPackageLoadedTF{hyperref}{\__wise_bookmarks:}
+  {\AddToHook{package/hyperref/after}[wiseref/bookmarks]{\__wise_bookmarks:}}
+\NewDocumentCommand \__wise_reference: {m m o m o}
   {
     \group_begin:
+      \__wise_flags:n{#2}
       \IfBooleanT{#1}{\bool_set_false:N \l__wise_link_bool}
-      \tl_set:Nn \l__wise_prefix_override_tl {#2}
-      \tl_set:Nn \l__wise_suffix_override_tl {#4}
-      \seq_set_from_clist:Nn \l__wise_keys_seq {#3}
-      \__wise_mark_equations:
-      \__wise_resolve_options:
-      \bool_if:NT \l__wise_sort_bool {\__wise_sort:}
+       \tl_set:Nn \l__wise_prefix_override_tl {#3}
+       \tl_set:Nn \l__wise_suffix_override_tl {#5}
+      \__wise_render:n {#4}
+    \group_end:
+  }
+\tl_new:N \l__wise_call_flags_tl
+\keys_define:nn {wiseref/call}
+  {prefix .tl_set:N = \l__wise_prefix_override_tl, prefix .value_required:n = true,
+   suffix .tl_set:N = \l__wise_suffix_override_tl, suffix .value_required:n = true,
+   flags .tl_set:N = \l__wise_call_flags_tl, flags .value_required:n = true}
+\NewDocumentCommand \wrefopts {s m m}
+  {\group_begin:
+     \tl_set_eq:NN \l__wise_prefix_override_tl \c_novalue_tl
+     \tl_set_eq:NN \l__wise_suffix_override_tl \c_novalue_tl
+     \tl_clear:N \l__wise_call_flags_tl
+     \keys_set:nn {wiseref/call}{#2}
+     \exp_args:NV \__wise_flags:n \l__wise_call_flags_tl
+     \IfBooleanT{#1}{\bool_set_false:N \l__wise_link_bool}
+     \__wise_render:n {#3}
+   \group_end:}
+\cs_new_protected:Npn \__wise_render:n #1
+  {
+       % Expand list macros before parsing the separators. Explicit braces
+       % still protect a comma that is part of an individual key.
+       \__wise_normalize_label:nN {#1}\l_tmpa_tl
+       \exp_args:NNV \seq_set_from_clist:Nn \l__wise_keys_seq \l_tmpa_tl
+       \__wise_mark_equations:
+       \__wise_resolve_options:
+       \int_compare:nNnTF {\seq_count:N \l__wise_keys_seq} = {1}
+         {\seq_map_function:NN \l__wise_keys_seq \__wise_single:n}
+         {\__wise_reference_list:}
+  }
+\cs_new_protected:Npn \__wise_reference_list:
+  {\__wise_load_profile:
+   \bool_if:NT \l__wise_auto_lang_bool {\__wise_apply_document_names:}
+       \bool_if:NT \l__wise_sort_bool {\__wise_sort:}
       \seq_clear:N \l__wise_groups_seq \seq_clear:N \l__wise_group_seq
       \tl_clear:N \l__wise_previous_type_tl
       \seq_map_inline:Nn \l__wise_keys_seq
@@ -1968,13 +3167,19 @@
         {
           \int_incr:N \l__wise_group_index_int
           \int_compare:nNnT \l__wise_group_index_int > {1}
-            {\prop_item:Ne \l__wise_options_prop
+            {\__wise_option_item:e
               {\int_compare:nNnTF \l__wise_group_index_int = {\seq_count:N \l__wise_groups_seq}
                 {group-last-separator}{group-separator}}}
-          \__wise_group:nn ##1
-        }
-    \group_end:
-  }
+           \__wise_group:nn ##1
+         }}
+\cs_new_protected:Npn \__wise_apply_document_names:
+  {\seq_clear:N \l__wise_reference_types_seq
+   \seq_map_inline:Nn \l__wise_keys_seq
+     {\__wise_get_type:n {##1}
+      \tl_if_empty:NF \l__wise_current_type_tl
+        {\seq_if_in:NVF \l__wise_reference_types_seq \l__wise_current_type_tl
+           {\seq_put_right:NV \l__wise_reference_types_seq \l__wise_current_type_tl
+            \exp_args:NV \__wise_apply_document_name:n \l__wise_current_type_tl}}}}
 \ExplSyntaxOff
 \endinput
 %</package>

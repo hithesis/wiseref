@@ -1,0 +1,106 @@
+# Copyright (C) 2026 Junhao Wu. LPPL 1.3c or later.
+name: CTAN upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and validate (e.g. v1.2026b)
+        required: true
+        type: string
+      mode:
+        description: Run CTAN validation only, or proceed to upload after manual approval
+        required: true
+        default: validate-only
+        type: choice
+        options:
+          - validate-only
+          - upload
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ctan-upload-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Build and dry-run validate against CTAN
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/xu-cheng/texlive-debian:20261001@sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e
+    defaults:
+      run:
+        shell: bash
+    env:
+      LANG: C.UTF-8
+      CI_TEXLIVE_IMAGE: ghcr.io/xu-cheng/texlive-debian:20261001@sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e
+      max_print_line: '1000'
+    steps:
+      - name: Check out requested release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - name: Set up test tools
+        uses: ./.github/actions/setup-test-tools
+      - name: Set up Yinshui fonts
+        uses: ./.github/actions/setup-yinshui
+      - name: Install curl for CTAN validation
+        run: apt-get update && apt-get install --yes --no-install-recommends curl ca-certificates
+      - name: Verify release tag matches wiseref.dtx
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 test/release.py --check-tag "$RELEASE_TAG"
+      - name: Run regression suites
+        run: make check
+      - name: Build manuals and CTAN archive
+        run: make ctan
+      - name: Verify shipped examples from unpacked CTAN archive
+        run: make check-examples
+      - name: Validate archive and uploadconfig against CTAN API (dry run)
+        run: |
+          cp "dist/wiseref-${{ inputs.tag }}.zip" wiseref-ctan.zip
+          l3build upload --dry-run
+          test -f wiseref-ctan.curlopt
+      - name: Upload validated CTAN submission bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctan-submission-${{ inputs.tag }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            wiseref-ctan.zip
+            wiseref-ctan.curlopt
+            dist/wiseref-${{ inputs.tag }}.zip
+            dist/SHA256SUMS
+
+  upload:
+    name: Submit validated archive to CTAN (requires manual approval)
+    needs: validate
+    if: ${{ inputs.mode == 'upload' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ctan-release
+    steps:
+      - name: Download validated CTAN submission bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: ctan-submission-${{ inputs.tag }}
+      - name: Verify archive integrity and checksum
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('wiseref-ctan.zip') as zf:
+              names = zf.namelist()
+          assert 'wiseref.tds.zip' not in names, 'Unexpected wiseref.tds.zip in archive'
+          print(f'Verified {len(names)} files in wiseref-ctan.zip')
+          PY
+          cat dist/SHA256SUMS
+      - name: Submit package to CTAN upload endpoint
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --config wiseref-ctan.curlopt \
+            https://ctan.org/submit/upload

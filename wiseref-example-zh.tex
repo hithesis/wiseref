@@ -1,6 +1,9 @@
 % Copyright (C) 2026 Junhao Wu. LPPL 1.3c or later; see LICENSE.
 % Compile with XeLaTeX or LuaLaTeX, at least twice; fonts come from TeX Live.
-\documentclass[fontset=fandol]{ctexart}
+\documentclass[fontset=none]{ctexart}
+\IfFileExists{ctex-fontset-yinshui.def}
+  {\IfFontExistsTF{YinshuiSong-Regular.ttf}{\ctexset{fontset=yinshui}}{\ctexset{fontset=fandol}}}
+  {\ctexset{fontset=fandol}}
 \usepackage{amsmath}
 \usepackage{wiseref}
 \usepackage[colorlinks=true]{hyperref}
@@ -28,10 +31,10 @@
 \subsection*{语言预设中的名称}
 {\wiserefsetup{figure={use-document-name=false}}
  \Result{profile-name}{\wref{picture-a}}}
-\subsection*{把名称放在编号后}
+\subsection*{将名称置于编号之后}
 {\wiserefsetup{figure={prefix={},suffix={~\figurename}}}
  \Result{suffix-name}{\wref{picture-a}}}
-\subsection*{只显示编号}
+\subsection*{仅输出编号}
 \Result{number-only}{\wref[]{picture-a}[]}
 \subsection*{不带链接的引用}
 \Result{star}{\wref*{picture-a}}

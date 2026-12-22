@@ -1,0 +1,30 @@
+# Copyright (C) 2026 Junhao Wu. LPPL 1.3c or later.
+package:
+  - changed-files:
+      - any-glob-to-any-file:
+          - wiseref.dtx
+          - wiseref.ins
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '*.md'
+          - 'test/*.md'
+          - wiseref-en.tex
+          - wiseref-zh.tex
+          - wiseref-example-*.tex
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'test/*.py'
+          - 'test/*.tex'
+          - 'test/*.json'
+          - 'test/*.sty'
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - build.lua
+          - Makefile

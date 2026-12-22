@@ -14,10 +14,16 @@
 *.glo
 *.gls
 *.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.curlopt
 /wiseref.sty
 __pycache__/
+*.py[cod]
+.venv/
 .DS_Store
 test/output/
+test/luatexja-reference-spacing-issue.md
 /dist/
 /build/
 /*.zip

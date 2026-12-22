@@ -1,0 +1,9 @@
+\documentclass{article}
+\usepackage{hyperref,wiseref}
+\wiserefsetup{lang=en,links=numbers,section={prefix={section~\url{https://example.invalid/MixedPath}~}}}
+\begin{document}
+\section{Target}\label{target}
+\noindent\wref{target}.\par
+\noindent\wref<u>{target}.\par
+\noindent\wref<l>{target}.\par
+\end{document}

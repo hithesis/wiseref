@@ -1,0 +1,13 @@
+% endnotes #6: retain note marks and link to each note body.
+\documentclass{article}
+\usepackage{endnotes,hyperref,wiseref}
+\wiserefsetup{lang=en}
+\begin{document}
+\section{Text}\label{intro}
+First note\endnote{Endnote text.\label{note:first}}.
+Next note\endnote[7]{Manual note text.\label{note:second}}.
+\wref{note:first,note:second}.
+\newpage
+\theendnotes
+\section{After}\label{after}
+\end{document}

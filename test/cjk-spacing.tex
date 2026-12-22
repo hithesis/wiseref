@@ -1,0 +1,21 @@
+\documentclass[fontset=none]{ctexart}
+\IfFileExists{ctex-fontset-yinshui.def}
+  {\IfFontExistsTF{YinshuiSong-Regular.ttf}{\ctexset{fontset=yinshui}}{\ctexset{fontset=fandol}}}
+  {\ctexset{fontset=fandol}}
+\usepackage{hyperref,wiseref}
+\wiserefsetup{lang=zh}
+\newcounter{probe}
+\begin{document}
+{\wisereftype{chapter}\setcounter{probe}{1}\refstepcounter{probe}\label{ch}}
+\noindent A 第2章\par
+\noindent B \wref{ch}\par
+\noindent C \wref*{ch}\par
+\noindent D {\wiserefsetup{links=numbers}\wref{ch}}\par
+\noindent E {\wiserefsetup{chapter={number-format={\textbf{#1}}}}\wref{ch}}\par
+\noindent F 第\textbf{\ifluatex 2\else\ref*{ch}\fi}章\par
+\noindent G 第\ref*{ch}章\par
+\noindent H 第\hyperref[ch]{\ref*{ch}}章\par
+\ExplSyntaxOn
+\cs_if_eq:NNF \null \prg_do_nothing: {\typeout{WISE-NULL-RESTORED}}
+\ExplSyntaxOff
+\end{document}

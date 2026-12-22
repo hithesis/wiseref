@@ -18,4 +18,4 @@ and documentation under test/. The derived files are wiseref.sty,
 wiseref-en.pdf, and wiseref-zh.pdf.
 
 Local caches, build intermediates, and generated test results are not part
-of the distributed work. See test/CTAN-RELEASE.md for the archive layout.
+of the distributed work.

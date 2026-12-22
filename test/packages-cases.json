@@ -34,6 +34,6 @@
   {"name":"tcolorbox","tcolorbox":true},
   {"name":"mdframed","mdframed":true},
   {"name":"thmtools-restatable","theorems":"thmtools","restatable":true},
-  {"name":"tagged-pdf","tagged":true,"engines":["lualatex","pdflatex"],"known_baseline_error":"The number of automatic begin.*?\\(13\\).*?end.*?\\(12\\).*?text-unit para hooks differ"},
+  {"name":"tagged-pdf","tagged":true,"engines":["lualatex","pdflatex"],"known_baseline_error":"The number of automatic begin \\(13\\) and end \\(12\\) text(?:-unit)? para hooks differ"},
   {"name":"tagged-pdf-basic","tagged":true,"tagged_simple":true,"engines":["lualatex","pdflatex"]}
 ]

@@ -1,0 +1,15 @@
+% hyperref #372: appendix, amsart, gather and showonlyrefs.
+\documentclass{amsart}
+\usepackage{wiseref}
+\usepackage{appendix,mathtools,hyperref}
+\mathtoolsset{showonlyrefs}
+\begin{document}
+\section{Body}\label{body}
+\begin{appendices}
+\section{Supplement}\label{supp}
+\begin{gather}a=b\label{a}\\c=d\label{b}\\e=f\label{c}\end{gather}
+\wref{supp}; \wref{a,b}.
+\end{appendices}
+\section{After}\label{after}
+\wref{after}.
+\end{document}

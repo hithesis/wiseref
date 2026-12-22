@@ -1,8 +1,7 @@
 \NeedsTeXFormat{LaTeX2e}[2023/06/01]
 \ProvidesPackage{wiseref-probe}[2026/10/08 Cross-reference feasibility probe]
 
-% Test instrumentation only: observe the standard label hook without replacing
-% \label, \refstepcounter, captions, theorem environments or equation numbering.
+% Test probe: log standard label-hook state to the .aux file without patching macros.
 \newcommand\WiseProbeRecord[6]{}
 \newcommand\WiseProbeCapture[1]{%
   \protected@write\@auxout{}{%

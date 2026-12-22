@@ -1,14 +1,19 @@
 -- Copyright (C) 2026 Junhao Wu. LPPL 1.3c or later; see LICENSE.
--- Standard unpack/doc/install/ctan targets. Regression suites use make check.
+-- l3build config for unpack/doc/install/ctan. Use `make check` for test suites.
 module = "wiseref"
 
--- l3build takes full-install documentation from docfiledir, including textfiles.
--- Stage first, and use that controlled tree for every packaging source.
-local errorlevel = os.execute("python3 test/release.py --stage build/release-source")
-assert(errorlevel == 0, "Failed to stage release sources")
-sourcefiledir = "build/release-source"
-docfiledir = sourcefiledir
-textfiledir = sourcefiledir
+-- In a development checkout, stage only the CTAN payload so local build
+-- outputs and tests never enter archives; in an unpacked CTAN release
+-- (where test/ is absent), read directly from the package root.
+local release_script = io.open("test/release.py", "r")
+if release_script then
+  release_script:close()
+  local errorlevel = os.execute("python3 test/release.py --stage build/release-source")
+  assert(errorlevel == 0, "Failed to stage release sources")
+  sourcefiledir = "build/release-source"
+  docfiledir = sourcefiledir
+  textfiledir = sourcefiledir
+end
 
 sourcefiles = {"wiseref.dtx", "wiseref.ins", "build.lua"}
 installfiles = {"wiseref.sty"}
@@ -24,12 +29,12 @@ typesetruns = 3
 typesetwarnings = true
 demofiles = {"wiseref-example-en.tex", "wiseref-example-zh.tex"}
 
--- Only the controlled source copy is packaged, never test/output or caches.
-textfiles = {"README.md", "LICENSE", "Makefile", "test"}
+-- Package only user-facing documentation and license files (not test/ or Makefile).
+textfiles = {"README.md", "LICENSE"}
 ctanreadme = "README.md"
 excludefiles = {"*~", "config-*.lua"}
 binaryfiles = {"*.pdf", "*.zip"}
-packtdszip = true
+packtdszip = false
 
 local file = assert(io.open("wiseref.dtx", "r"))
 local source = file:read("*a")
@@ -50,9 +55,25 @@ uploadconfig = {
   repository = "https://github.com/hithesis/wiseref",
   bugtracker = "https://github.com/hithesis/wiseref/issues",
   description = [[
-    Wiseref formats references to one or more labels, with per-type affixes,
-    number formats, built-in language profiles, optional sorting and ranges,
-    and selectable hyperlink scope. It supports pdfLaTeX, XeLaTeX, and LuaLaTeX.
+    wiseref formats cross-references to one or more labels using type metadata
+    recorded alongside standard \label entries, with per-type affixes, number
+    formats, twelve built-in language profiles, optional sorting and range
+    compression, and selectable hyperlink scope. Supports pdfLaTeX, XeLaTeX,
+    and LuaLaTeX.
   ]],
-  update = false,
+  announcement = [[
+    Update v1.2026b adds \wref short flags (<s/u/l/p>) with locale-aware text
+    casing, the key-value \wrefopts command for expandable conditional PDF
+    bookmark wrappers, macro-expanded label lists with braced literal commas,
+    BCP-47 fallback for custom-named babel locales, and built-in type and link
+    support for fancyvrb, algorithm2e, and endnotes. Sorting and range
+    compression now use counter-context domains to prevent false merges across
+    resets, independent counters, external documents, or \includeonly builds,
+    alongside fixes for amsmath deferred labels, mathtools showonlyrefs,
+    unnumbered headings, and bookmark suffix handling, as well as lazy built-in
+    profile loading and single-label caching optimizations. Existing .aux files
+    from v1.2026a work for ordinary references; recompile source and external
+    documents to restore numeric sorting and range compression.
+  ]],
+  update = true,
 }

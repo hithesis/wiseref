@@ -1,0 +1,22 @@
+# Copyright (C) 2026 Junhao Wu. LPPL 1.3c or later.
+name: Set up Yinshui fonts
+description: Install pinned Yinshui v0.150 fonts into TEXMFLOCAL for Chinese manual builds
+runs:
+  using: composite
+  steps:
+    - name: Install Yinshui v0.150 fonts
+      shell: bash
+      run: |
+        if ! command -v curl >/dev/null || ! command -v unzip >/dev/null; then
+          apt-get update
+          apt-get install --yes --no-install-recommends curl ca-certificates unzip
+        fi
+        curl --fail --location --retry 3 \
+          https://github.com/CTeX-org/yinshui/releases/download/v0.150/yinshui-0.150-ctan.zip \
+          -o "$RUNNER_TEMP/yinshui.zip"
+        echo "19562e00cd4b385277273c24c8fdbe500661f63582ab04eb60dc61d96cd886d7  $RUNNER_TEMP/yinshui.zip" | sha256sum --check
+        dest="$(kpsewhich -var-value TEXMFLOCAL)/fonts/truetype/yinshui"
+        mkdir -p "$dest"
+        unzip -o -j "$RUNNER_TEMP/yinshui.zip" '*.ttf' -d "$dest"
+        mktexlsr "$(kpsewhich -var-value TEXMFLOCAL)"
+        kpsewhich YinshuiSong-Regular.ttf YinshuiSong-Bold.ttf YinshuiHei-Regular.ttf YinshuiHei-Bold.ttf YinshuiWenKai-Regular.ttf YinshuiZhuqueFang-Regular.ttf

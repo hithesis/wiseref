@@ -1,0 +1,17 @@
+% A bullet or explicit item marker supplies no fresh numbered reference.
+\documentclass{article}
+\ifdefined\ItemLinks\usepackage{hyperref}\fi
+\ifdefined\EnumitemLinks\usepackage{enumitem,hyperref}\fi
+\usepackage{wiseref}
+\begin{document}
+\section{A heading}\label{sec}
+\begin{itemize}
+\item \label{bullet}Bullet.
+\end{itemize}
+\begin{enumerate}
+\item \label{one}One.
+\item[Special] \label{manual}Manual.
+\item \label{two}Two.
+\end{enumerate}
+\wref{bullet}; \wref{one}; \wref{manual}; \wref{two}.
+\end{document}

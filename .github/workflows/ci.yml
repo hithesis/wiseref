@@ -120,6 +120,8 @@ jobs:
           persist-credentials: false
       - name: Set up test tools
         uses: ./.github/actions/setup-test-tools
+      - name: Set up Yinshui fonts
+        uses: ./.github/actions/setup-yinshui
       - name: Verify and record the toolchain
         run: python3 test/ci-environment.py --expected-year 2026 --output test/output/ci-environment.json
       - name: Verify the release tag matches the package version
@@ -127,11 +129,12 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: python3 test/release.py --check-tag "$RELEASE_TAG"
-      - name: Build standard CTAN and TDS archives and inspect manual links
+      - name: Build standard CTAN archive and inspect manual links
         run: |
           mkdir -p test/output
           make ctan 2>&1 | tee test/output/ctan-build.log
-      - name: Compile shipped examples from an isolated TDS installation
+          grep -q 'YinshuiSong-Regular.ttf' wiseref-zh.log
+      - name: Compile shipped examples from the unpacked CTAN archive
         run: make check-examples
       - name: Write installed-example test summary
         if: ${{ !cancelled() }}

@@ -1,0 +1,70 @@
+name: Bug report / 问题反馈
+description: Report a rendering, compatibility, or packaging bug / 反馈排版、兼容性或打包问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please provide a minimal working example (MWE) so we can reproduce the issue quickly.
+        请尽量提供最小复现示例（MWE），以便快速定位与修复问题。
+
+  - type: input
+    id: version
+    attributes:
+      label: wiseref version / 宏包版本
+      description: Version shown in the .log file (e.g. v1.2026b) / 日志中显示的版本号
+      placeholder: v1.2026b
+    validations:
+      required: true
+
+  - type: dropdown
+    id: engine
+    attributes:
+      label: TeX engine / 编译引擎
+      options:
+        - LuaLaTeX
+        - XeLaTeX
+        - pdfLaTeX
+        - Multiple / All engines (多引擎)
+    validations:
+      required: true
+
+  - type: input
+    id: distro
+    attributes:
+      label: TeX distribution / TeX 发行版
+      placeholder: TeX Live 2026 / MiKTeX
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Expected vs. actual behavior / 预期与实际结果
+      description: Describe what you expected and what wiseref produced instead. / 说明预期输出与当前实际输出的差异。
+    validations:
+      required: true
+
+  - type: textarea
+    id: mwe
+    attributes:
+      label: Minimal working example (MWE) / 最小复现代码
+      description: A self-contained .tex document starting with \documentclass. / 以 \documentclass 开头的独立可编译示例。
+      render: tex
+      placeholder: |
+        \documentclass{article}
+        \usepackage{wiseref}
+        \begin{document}
+        ...
+        \end{document}
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output (optional) / 相关编译日志（可选）
+      render: text
+    validations:
+      required: false

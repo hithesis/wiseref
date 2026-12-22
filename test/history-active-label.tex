@@ -1,0 +1,12 @@
+\documentclass{article}
+\usepackage{babel}
+\babelprovide[import,main]{english}
+\useshorthands{:}
+\defineshorthand{:a}{\textbf{Active}}
+\usepackage{amsmath,hyperref,wiseref}
+\newcommand\AuditLabels{sec:a,eq:a}
+\begin{document}
+\section{Title}\label{sec:a}
+\begin{equation}x=y\label{eq:a}\end{equation}
+\ref{sec:a}; \wref{\AuditLabels}. Shorthand: :a.
+\end{document}

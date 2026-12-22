@@ -1,0 +1,22 @@
+% Numbered headings on either side must not supply a type for a starred one.
+\ifdefined\KomaHeadings\documentclass{scrartcl}\else\documentclass{article}\fi
+\ifdefined\TitlesFirst\usepackage{titlesec}\fi
+\usepackage{caption}
+\usepackage{hyperref,wiseref}
+\ifdefined\TitlesLast\usepackage{titlesec}\fi
+\wiserefsetup{lang=en,part={prefix={Part~}}}
+\begin{document}
+\section{Numbered}\label{before}
+\part*{No part number}\label{starpart}
+\part{Numbered part}\label{part}
+\setcounter{secnumdepth}{-1}
+\part{Depth-suppressed part}\label{depthpart}
+\setcounter{secnumdepth}{2}
+\section{Numbered again}\label{after}
+\section*{No section number}\label{starsection}
+Check: \wref{starpart}; \wref{depthpart}; \wref{starsection}.
+\begin{minipage}{\linewidth}
+\captionof{figure}{Numbered figure after the unnumbered heading}\label{caption-after}
+\end{minipage}
+\par Caption check: \wref{caption-after}.
+\end{document}

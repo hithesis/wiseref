@@ -1,0 +1,102 @@
+# Copyright (C) 2026 Junhao Wu. LPPL 1.3c or later.
+name: Publish manuals
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - wiseref.dtx
+      - wiseref.ins
+      - wiseref-en.tex
+      - wiseref-zh.tex
+      - build.lua
+      - Makefile
+      - .github/workflows/pages.yml
+      - .github/actions/setup-yinshui/action.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build PDF manuals
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: ghcr.io/xu-cheng/texlive-debian:20261001@sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e
+    defaults:
+      run:
+        shell: bash
+    env:
+      LANG: C.UTF-8
+      max_print_line: '1000'
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Yinshui fonts
+        uses: ./.github/actions/setup-yinshui
+      - name: Compile English and Chinese manuals
+        run: |
+          make doc
+          grep -q 'YinshuiSong-Regular.ttf' wiseref-zh.log
+      - name: Stage GitHub Pages site
+        run: |
+          mkdir -p _site
+          cp wiseref-en.pdf wiseref-zh.pdf _site/
+          touch _site/.nojekyll
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>wiseref documentation</title>
+            <style>
+              body { font-family: system-ui, -apple-system, sans-serif; max-width: 38rem; margin: 4rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2328; }
+              h1 { margin-bottom: 0.25rem; }
+              ul { padding-left: 1.25rem; }
+              a { color: #0969da; text-decoration: none; }
+              a:hover { text-decoration: underline; }
+              .meta { color: #656d76; font-size: 0.9rem; margin-top: 2rem; }
+            </style>
+          </head>
+          <body>
+            <h1>wiseref</h1>
+            <p>Latest documentation built from the <code>main</code> branch:</p>
+            <ul>
+              <li><a href="wiseref-en.pdf">English manual (wiseref-en.pdf)</a></li>
+              <li><a href="wiseref-zh.pdf">&#20013;&#25991;&#25163;&#20876; (wiseref-zh.pdf)</a></li>
+            </ul>
+            <p class="meta">
+              <a href="https://github.com/hithesis/wiseref">GitHub</a> &middot;
+              <a href="https://ctan.org/pkg/wiseref">CTAN</a>
+            </p>
+          </body>
+          </html>
+          HTML
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

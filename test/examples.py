@@ -99,20 +99,38 @@ def run_case(work, texmf, language, engine):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--tds', type=Path, required=True)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--archive', type=Path, help='CTAN upload ZIP (unpacks wiseref.ins into isolated TEXMFHOME)')
+    group.add_argument('--tds', type=Path, help='Legacy TDS ZIP')
     parser.add_argument('--work', type=Path, required=True)
     args = parser.parse_args()
     args.work = args.work.resolve()
     args.work.mkdir(parents=True, exist_ok=False)
     texmf = args.work / 'texmf'
-    with zipfile.ZipFile(args.tds) as archive:
+    source_zip = args.archive or args.tds
+    with zipfile.ZipFile(source_zip) as archive:
         for name in archive.namelist():
             path = PurePosixPath(name)
             if path.is_absolute() or '..' in path.parts:
-                raise ValueError(f'Unsafe TDS path: {name}')
-        runtime = [name for name in archive.namelist() if name.startswith('tex/') and not name.endswith('/')]
-        assert runtime == ['tex/latex/wiseref/wiseref.sty'], runtime
-        archive.extractall(texmf)
+                raise ValueError(f'Unsafe archive path: {name}')
+        if args.tds:
+            runtime = [name for name in archive.namelist() if name.startswith('tex/') and not name.endswith('/')]
+            assert runtime == ['tex/latex/wiseref/wiseref.sty'], runtime
+            archive.extractall(texmf)
+        else:
+            unpacked = args.work / 'unpacked'
+            archive.extractall(unpacked)
+            pkg_root = unpacked / 'wiseref'
+            assert not (pkg_root / 'wiseref.sty').exists(), 'CTAN archive must not pre-bundle wiseref.sty'
+            subprocess.run(['xetex', '-interaction=nonstopmode', '-halt-on-error', 'wiseref.ins'],
+                           cwd=pkg_root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True, timeout=120)
+            runtime_dir = texmf / 'tex/latex/wiseref'
+            doc_dir = texmf / 'doc/latex/wiseref'
+            runtime_dir.mkdir(parents=True)
+            doc_dir.mkdir(parents=True)
+            shutil.copy2(pkg_root / 'wiseref.sty', runtime_dir / 'wiseref.sty')
+            for language in ('en', 'zh'):
+                shutil.copy2(pkg_root / f'wiseref-example-{language}.tex', doc_dir / f'wiseref-example-{language}.tex')
     jobs = [('en', engine) for engine in ('lualatex', 'xelatex', 'pdflatex')]
     jobs += [('zh', engine) for engine in ('lualatex', 'xelatex')]
     results = []
@@ -124,7 +142,7 @@ def main():
         results.append(result)
         print(result['case'], result['status'], result.get('error', ''), flush=True)
         (args.work / 'results.json').write_text(json.dumps(dict(
-            expected_cases=len(jobs), tds_sha256=hashlib.sha256(args.tds.read_bytes()).hexdigest(),
+            expected_cases=len(jobs), archive_sha256=hashlib.sha256(source_zip.read_bytes()).hexdigest(),
             results=results), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     raise SystemExit(any(result['status'] != 'PASS' for result in results))
 

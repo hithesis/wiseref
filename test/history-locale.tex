@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{babel}
+\babelprovide[import=fr-CA,main]{technical}
+\usepackage{wiseref}
+\newcounter{audit}
+\wiserefsetup{langs={en={audit={prefix={Default~}}}}}
+\begin{document}
+\section{First}\label{a}
+\section{Second}\label{b}
+\wref{a,b}.
+{\wiserefsetup{lang-aliases={technical=en}}\wref{a,b}.}
+\refstepcounter{audit}\label{audit}
+\par Before: \wref{audit}.
+{\wiserefsetup{langs={en={audit={prefix={LocalDefault~}}},fr={section={prefix={Local~}}}}}
+ \par Local: \wref{audit}; \wref{a}.}
+\par Restored: \wref{audit}; \wref{a}.
+{\wiserefsetup{langs={fr={audit={prefix={Profile~}}}},audit={prefix={}}}
+ \par Empty override: \wref{audit}.}
+\par Restored again: \wref{audit}.
+\end{document}
